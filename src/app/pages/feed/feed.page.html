@@ -1,0 +1,131 @@
+<ion-content [scrollY]="false">
+  <div class="stage">
+    @if (showOnboarding()) {
+    <section class="onboarding" aria-labelledby="onb-title">
+      <h1 id="onb-title" class="wordmark">{{ appName }}</h1>
+      <p class="lead">One photo a day. Your friends guess where you took it.</p>
+      <app-how-it-works></app-how-it-works>
+      <ion-button expand="block" (click)="dismissOnboarding()">Let’s go</ion-button>
+    </section>
+    } @else {
+    <header class="top" [class.plain]="loading() || !visible().length">
+      <span></span>
+      <div class="tabs" role="tablist" aria-label="Filter photos">
+        <button
+          type="button"
+          role="tab"
+          [class.on]="filter() === 'todo'"
+          [attr.aria-selected]="filter() === 'todo'"
+          (click)="setFilter('todo')"
+        >
+          To guess @if (todo().length) {
+          <span class="count">{{ todo().length }}</span>
+          }
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [class.on]="filter() === 'done'"
+          [attr.aria-selected]="filter() === 'done'"
+          (click)="setFilter('done')"
+        >
+          Finished
+        </button>
+      </div>
+      <a
+        class="icon-btn"
+        routerLink="/friends"
+        [attr.aria-label]="pending() ? 'Friends, ' + pending() + ' new requests' : 'Friends'"
+      >
+        <ion-icon name="person-add-outline" aria-hidden="true"></ion-icon>
+        @if (pending()) {
+        <span class="dot-badge" aria-hidden="true">{{ pending() }}</span>
+        }
+      </a>
+    </header>
+
+    @if (loading()) {
+    <div class="center"><ion-spinner name="crescent" aria-label="Loading photos"></ion-spinner></div>
+    } @else if (error()) {
+    <app-empty-state icon="cloud-offline-outline" heading="Couldn’t load photos" [text]="error()" tone="error">
+      <ion-button (click)="retry()">Try again</ion-button>
+    </app-empty-state>
+    } @else if (items().length === 0) {
+    <app-empty-state
+      icon="people-outline"
+      heading="Add your friends"
+      text="Their daily photos show up here. Find them by username or friend code."
+    >
+      <ion-button routerLink="/friends">Find friends</ion-button>
+      <ion-button fill="clear" color="medium" routerLink="/tabs/post">Post your own photo</ion-button>
+    </app-empty-state>
+    } @else if (visible().length === 0) { @if (filter() === 'todo') {
+    <app-empty-state
+      icon="checkmark-done-outline"
+      heading="All caught up"
+      text="You’ve guessed every open photo. Check back later."
+    >
+      @if (locked()) {
+      <ion-button routerLink="/tabs/post">Post today’s photo</ion-button>
+      }
+    </app-empty-state>
+    } @else {
+    <app-empty-state
+      icon="trophy-outline"
+      heading="Nothing here yet"
+      text="Photos you’ve guessed show up here with your rank."
+    ></app-empty-state>
+    } } @else {
+    <div class="scroller" (scroll)="onScroll($event)">
+      @for (s of visible(); track s.id) { @let hidden = locked() && s.my_points === null && isOpen(s.expires_at);
+      <article class="slide" [attr.aria-label]="'Photo by ' + s.creator_name">
+        @if (urls()[s.photo_path]; as url) {
+        <img class="photo" [class.blurred]="hidden" [src]="url" [alt]="hidden ? '' : 'Photo by ' + s.creator_name" />
+        }
+        <div class="scrim" aria-hidden="true"></div>
+
+        @if (hidden) {
+        <div class="lock">
+          <ion-icon name="lock-closed" aria-hidden="true"></ion-icon>
+          <h2>Post yours to play</h2>
+          <p>Share today’s photo to unlock what your friends posted.</p>
+          <ion-button routerLink="/tabs/post">Post today’s photo</ion-button>
+        </div>
+        }
+
+        <div class="info">
+          <div class="who">
+            <span class="avatar sm" aria-hidden="true">{{ s.creator_name.charAt(0) }}</span>
+            <strong>{{ s.creator_name }}</strong>
+            <span class="when">{{ timeAgo(s.created_at) }}</span>
+          </div>
+          @if (s.hint && !hidden) {
+          <p class="hint"><ion-icon name="bulb-outline" aria-hidden="true"></ion-icon>{{ s.hint }}</p>
+          }
+          <p class="sub">{{ plural(s.guess_count, 'guess', 'guesses') }} · {{ timeLeft(s.expires_at) }}</p>
+
+          @if (s.my_points !== null) {
+          <p class="score">
+            <span class="chip accent">{{ medal(s.my_place ?? 0) }} {{ ordinal(s.my_place ?? 0) }} place</span>
+            <span>{{ formatPoints(s.my_points) }} pts</span>
+          </p>
+          <ion-button expand="block" color="light" [routerLink]="['/spot', s.id, 'result']">See ranking</ion-button>
+          } @else if (!isOpen(s.expires_at)) {
+          <p class="sub">You didn’t guess this one in time.</p>
+          } @else if (!hidden) {
+          <ion-button expand="block" [routerLink]="['/spot', s.id]">Guess where this is</ion-button>
+          }
+        </div>
+      </article>
+      }
+    </div>
+
+    @if (visible().length > 1) {
+    <ol class="pager" [attr.aria-label]="'Photo ' + (current() + 1) + ' of ' + visible().length">
+      @for (s of visible(); track s.id; let i = $index) {
+      <li [class.on]="i === current()" aria-hidden="true"></li>
+      }
+    </ol>
+    } } }
+  </div>
+</ion-content>

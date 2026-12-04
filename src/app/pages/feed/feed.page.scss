@@ -1,0 +1,285 @@
+.stage {
+  position: relative;
+  height: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+/* Top bar floats over the photo */
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  padding: calc(var(--ion-safe-area-top, 0px) + 6px) 8px 22px;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6), transparent);
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+
+  button {
+    position: relative;
+    min-height: 44px;
+    padding: 0 2px;
+    border: 0;
+    background: none;
+    color: rgba(255, 255, 255, 0.62);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+
+    &.on {
+      color: #fff;
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        bottom: 6px;
+        width: 22px;
+        height: 3px;
+        margin-left: -11px;
+        border-radius: 2px;
+        background: #fff;
+      }
+    }
+  }
+
+  .count {
+    display: inline-block;
+    min-width: 18px;
+    height: 18px;
+    margin-left: 2px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--app-accent);
+    color: var(--app-accent-ink);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 18px;
+    vertical-align: 2px;
+  }
+}
+
+/* One photo per screen, swipe up for the next */
+.scroller {
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.slide {
+  position: relative;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  background: var(--app-surface);
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+
+  &.blurred {
+    filter: blur(28px) brightness(0.7);
+    transform: scale(1.2);
+  }
+}
+
+.scrim {
+  position: absolute;
+  inset: auto 0 0;
+  height: 55%;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.35) 55%, transparent);
+  pointer-events: none;
+}
+
+.info {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0 16px 18px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+
+  ion-button {
+    margin-top: 12px;
+    text-shadow: none;
+  }
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+
+  .avatar {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    text-shadow: none;
+  }
+
+  .when {
+    font-size: 14px;
+    opacity: 0.75;
+  }
+}
+
+.hint {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.35;
+
+  ion-icon {
+    flex: none;
+    margin-top: 2px;
+    color: var(--app-accent);
+  }
+}
+
+.sub {
+  margin: 6px 0 0;
+  font-size: 13px;
+  opacity: 0.78;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 0;
+  font-weight: 700;
+  text-shadow: none;
+}
+
+.lock {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 0 40px 90px;
+  color: #fff;
+  text-align: center;
+
+  > ion-icon {
+    font-size: 34px;
+    margin-bottom: 12px;
+  }
+
+  h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin: 0 0 18px;
+    font-size: 15px;
+    line-height: 1.4;
+    opacity: 0.85;
+  }
+}
+
+/* Shows that there are more photos to swipe to */
+.pager {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  z-index: 5;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  transform: translateY(-50%);
+
+  li {
+    width: 5px;
+    height: 5px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.45);
+    transition: height 0.2s;
+
+    &.on {
+      height: 16px;
+      background: #fff;
+    }
+  }
+}
+
+.onboarding {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  padding: 24px 28px;
+  overflow-y: auto;
+
+  .wordmark {
+    font-size: 44px;
+  }
+
+  .lead {
+    margin: -16px 0 4px;
+    color: var(--app-muted);
+    font-size: 17px;
+    line-height: 1.4;
+  }
+}
+
+app-empty-state {
+  padding-top: 56px;
+}
+
+.center {
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+
+/* Over a photo the top bar is always white; without a photo it follows the theme */
+.top .icon-btn {
+  color: #fff;
+}
+
+.top.plain {
+  background: none;
+
+  .tabs button {
+    color: var(--app-muted);
+
+    &.on {
+      color: var(--ion-text-color);
+
+      &::after {
+        background: var(--ion-text-color);
+      }
+    }
+  }
+
+  .icon-btn {
+    color: var(--ion-text-color);
+  }
+}

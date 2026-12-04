@@ -1,0 +1,59 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/profile" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Settings</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page">
+    <h2 class="label">Appearance</h2>
+    <ul class="rows">
+      <li>
+        <ion-icon name="moon-outline" aria-hidden="true"></ion-icon>
+        <ion-toggle
+          [checked]="theme() === 'dark'"
+          (ionChange)="toggleDark($event.detail.checked)"
+          justify="space-between"
+        >
+          <span class="title">Dark mode</span>
+          <span class="muted small">{{ theme() === 'dark' ? 'On' : 'Off' }}</span>
+        </ion-toggle>
+      </li>
+    </ul>
+
+    <h2 class="label">Notifications</h2>
+    <ul class="rows">
+      <li>
+        <ion-icon name="notifications-outline" aria-hidden="true"></ion-icon>
+        <ion-toggle
+          [checked]="reminder()"
+          [disabled]="busy()"
+          (ionChange)="toggleReminder($event.detail.checked)"
+          justify="space-between"
+        >
+          <span class="title">Daily reminder</span>
+          <span class="muted small">6 pm, only if you haven’t posted yet</span>
+        </ion-toggle>
+      </li>
+      <li>
+        <ion-icon name="send-outline" aria-hidden="true"></ion-icon>
+        <button type="button" class="row-btn" (click)="test()">Send a test notification</button>
+      </li>
+    </ul>
+    @if (!native) {
+    <p class="muted small note">In the browser, reminders only arrive while the app is open. Install the Android app to get them every day.</p>
+    }
+
+    <h2 class="label">Connection</h2>
+    <ul class="rows">
+      <li>
+        <ion-icon name="wifi-outline" aria-hidden="true"></ion-icon>
+        <span class="title grow-text">Status</span>
+        <span class="small" [class.offline]="!network.online()">{{ connectionLabel() }}</span>
+      </li>
+    </ul>
+  </div>
+</ion-content>

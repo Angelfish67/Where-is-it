@@ -1,0 +1,139 @@
+// Design tokens – "Where's That?"
+// Photo-first design with a single lime accent. The accent always means "you / your next action".
+// Two palettes: light (default tokens below) and dark (class .ion-palette-dark on <html>).
+// The user switches between them by hand in Settings (ThemeService). Dark is the default.
+// https://ionicframework.com/docs/theming/dark-mode#css-class
+
+/* ---------- Shared by both palettes ---------- */
+:root,
+:root.ios,
+:root.md {
+  --ion-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --ion-color-primary: #c8f73a;
+  --ion-color-primary-rgb: 200, 247, 58;
+  --ion-color-primary-contrast: #0a0a0a;
+  --ion-color-primary-contrast-rgb: 10, 10, 10;
+  --ion-color-primary-shade: #b0d933;
+  --ion-color-primary-tint: #cef84e;
+
+  --app-accent: #c8f73a;
+  --app-accent-ink: #0a0a0a;
+  --app-radius: 14px;
+  --app-radius-sm: 10px;
+
+  /* Map pins: lime = you, black = other players, pink = where the photo was taken */
+  --pin-me: #c8f73a;
+  --pin-other: #111111;
+  --pin-solution: #ff375f;
+}
+
+/* ---------- Light palette ---------- */
+:root,
+:root.ios,
+:root.md {
+  /* Neutral grey button (secondary actions) */
+  --ion-color-light: #ececee;
+  --ion-color-light-rgb: 236, 236, 238;
+  --ion-color-light-contrast: #0a0a0a;
+  --ion-color-light-contrast-rgb: 10, 10, 10;
+  --ion-color-light-shade: #d0d0d3;
+  --ion-color-light-tint: #f2f2f4;
+
+  --ion-color-success: #1a8a3c;
+  --ion-color-success-rgb: 26, 138, 60;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #177935;
+  --ion-color-success-tint: #319650;
+
+  --ion-color-danger: #d1281e;
+  --ion-color-danger-rgb: 209, 40, 30;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #b8231a;
+  --ion-color-danger-tint: #d63e35;
+
+  --ion-color-medium: #65656c;
+  --ion-color-medium-rgb: 101, 101, 108;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #59595f;
+  --ion-color-medium-tint: #74747b;
+
+  --ion-background-color: #ffffff;
+  --ion-background-color-rgb: 255, 255, 255;
+  --ion-text-color: #0a0a0a;
+  --ion-text-color-rgb: 10, 10, 10;
+  --ion-toolbar-background: #ffffff;
+  --ion-toolbar-color: #0a0a0a;
+  --ion-tab-bar-background: #ffffff;
+  --ion-tab-bar-border-color: #e4e4e7;
+  --ion-tab-bar-color: #65656c;
+  --ion-tab-bar-color-selected: #0a0a0a;
+  --ion-item-background: #ffffff;
+  --ion-card-background: #f4f4f5;
+  --ion-overlay-background-color: #ffffff;
+
+  --app-surface: #f4f4f5;
+  --app-surface-2: #ececee;
+  --app-border: #e2e2e5;
+  --app-muted: #65656c;
+  /* Lime is unreadable as text on white, so text in the accent colour uses a dark olive */
+  --app-accent-text: #4a6b00;
+  --app-modal-bg: #ffffff;
+}
+
+/* ---------- Dark palette ---------- */
+:root.ion-palette-dark,
+:root.ion-palette-dark.ios,
+:root.ion-palette-dark.md {
+  --ion-color-light: #26262a;
+  --ion-color-light-rgb: 38, 38, 42;
+  --ion-color-light-contrast: #ffffff;
+  --ion-color-light-contrast-rgb: 255, 255, 255;
+  --ion-color-light-shade: #1f1f22;
+  --ion-color-light-tint: #3a3a3e;
+
+  --ion-color-success: #30d158;
+  --ion-color-success-rgb: 48, 209, 88;
+  --ion-color-success-contrast: #000000;
+  --ion-color-success-contrast-rgb: 0, 0, 0;
+  --ion-color-success-shade: #2ab84d;
+  --ion-color-success-tint: #45d669;
+
+  --ion-color-danger: #ff5a50;
+  --ion-color-danger-rgb: 255, 90, 80;
+  --ion-color-danger-contrast: #000000;
+  --ion-color-danger-contrast-rgb: 0, 0, 0;
+  --ion-color-danger-shade: #e04f46;
+  --ion-color-danger-tint: #ff6b62;
+
+  --ion-color-medium: #a1a1a8;
+  --ion-color-medium-rgb: 161, 161, 168;
+  --ion-color-medium-contrast: #000000;
+  --ion-color-medium-contrast-rgb: 0, 0, 0;
+  --ion-color-medium-shade: #8e8e94;
+  --ion-color-medium-tint: #aaaab1;
+
+  --ion-background-color: #000000;
+  --ion-background-color-rgb: 0, 0, 0;
+  --ion-text-color: #f5f5f5;
+  --ion-text-color-rgb: 245, 245, 245;
+  --ion-toolbar-background: #000000;
+  --ion-toolbar-color: #f5f5f5;
+  --ion-tab-bar-background: #000000;
+  --ion-tab-bar-border-color: #1c1c1f;
+  --ion-tab-bar-color: #a1a1a8;
+  --ion-tab-bar-color-selected: #ffffff;
+  --ion-item-background: #000000;
+  --ion-card-background: #121214;
+  --ion-overlay-background-color: #1c1c1f;
+
+  --app-surface: #121214;
+  --app-surface-2: #1c1c1f;
+  --app-border: #2a2a2e;
+  --app-muted: #a1a1a8;
+  --app-accent-text: #c8f73a;
+  --app-modal-bg: #0c0c0d;
+}

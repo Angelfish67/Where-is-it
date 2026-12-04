@@ -1,0 +1,86 @@
+.wrap {
+  min-height: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+  padding: calc(var(--ion-safe-area-top, 0px) + 24px) 24px 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.brand {
+  margin-bottom: 40px;
+
+  .wordmark {
+    font-size: 46px;
+  }
+
+  p {
+    margin: 12px 0 0;
+    color: var(--app-muted);
+    font-size: 17px;
+    line-height: 1.4;
+  }
+}
+
+form {
+  display: grid;
+  gap: 14px;
+
+  h2 {
+    margin: 0 0 2px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  ion-button {
+    margin-top: 6px;
+  }
+}
+
+ion-input.ok {
+  --highlight-color-valid: var(--ion-color-success);
+
+  &::part(helper-text),
+  .helper-text {
+    color: var(--ion-color-success);
+  }
+}
+
+.switch {
+  margin: 28px 0 0;
+  padding-top: 20px;
+  border-top: 0.5px solid var(--app-border);
+  color: var(--app-muted);
+  font-size: 15px;
+  text-align: center;
+
+  button {
+    min-height: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--ion-text-color);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+.form-error code {
+  font-size: 13px;
+}
+
+/* Field errors: own markup, because Ionic resets its ion-invalid class from the form state */
+ion-input.has-error {
+  --border-color: var(--ion-color-danger);
+  --highlight-color-focused: var(--ion-color-danger);
+}
+
+.field-error {
+  margin: 6px 0 0;
+  color: var(--ion-color-danger);
+  font-size: 13px;
+  line-height: 1.35;
+}

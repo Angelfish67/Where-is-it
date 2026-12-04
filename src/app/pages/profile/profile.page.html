@@ -1,0 +1,108 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>{{ profile()?.username }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="openMenu()" aria-label="Menu">
+        <ion-icon slot="icon-only" name="menu-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page">
+    @if (profile(); as p) {
+    <section class="head">
+      <span class="avatar xl" aria-hidden="true">{{ p.username.charAt(0) }}</span>
+      <div class="counts">
+        <div>
+          <strong>{{ photos().length }}</strong>
+          <span>photos</span>
+        </div>
+        <a
+          routerLink="/friends"
+          [attr.aria-label]="friendCount() + ' friends' + (pending() ? ', ' + pending() + ' new requests' : '')"
+        >
+          <strong>{{ friendCount() }}</strong>
+          <span>friends</span>
+          @if (pending()) {
+          <i class="dot-badge" aria-hidden="true">{{ pending() }}</i>
+          }
+        </a>
+        <div>
+          <strong>{{ stats()?.wins ?? 0 }}</strong>
+          <span>wins</span>
+        </div>
+      </div>
+    </section>
+
+    <p class="code">
+      <span class="muted">Friend code</span>
+      <button type="button" (click)="copyCode()" aria-label="Copy friend code {{ p.friend_code }}">
+        <code>{{ p.friend_code }}</code>
+        <ion-icon name="copy-outline" aria-hidden="true"></ion-icon>
+      </button>
+    </p>
+
+    <div class="actions">
+      <ion-button color="light" (click)="shareCode()">Invite friends</ion-button>
+      <ion-button color="light" routerLink="/friends">Add friends</ion-button>
+    </div>
+    } @if (facts().length) {
+    <dl class="facts">
+      @for (f of facts(); track f.label) {
+      <div>
+        <dd>{{ f.value }}</dd>
+        <dt>{{ f.label }}</dt>
+      </div>
+      }
+    </dl>
+    }
+  </div>
+
+  <!-- Your photos -->
+  <section class="wall" aria-label="Your photos">
+    @if (photos().length) {
+    <ul class="grid">
+      @for (s of photos(); track s.id) {
+      <li>
+        <a
+          [routerLink]="['/spot', s.id, 'result']"
+          [attr.aria-label]="'Your photo, ' + plural(s.guess_count, 'guess', 'guesses') + (isOpen(s.expires_at) ? ', still open' : '')"
+        >
+          @if (urls()[s.photo_path]; as url) {
+          <img [src]="url" alt="" loading="lazy" />
+          } @if (isOpen(s.expires_at)) {
+          <span class="chip accent live">Live</span>
+          }
+          <span class="guesses"><ion-icon name="people-outline" aria-hidden="true"></ion-icon>{{ s.guess_count }}</span>
+        </a>
+      </li>
+      }
+    </ul>
+    } @else if (loaded()) {
+    <app-empty-state
+      icon="camera-outline"
+      heading="No photos yet"
+      text="Your daily photos show up here. Tap one to see who guessed best."
+    >
+      <ion-button routerLink="/tabs/post">Post your first photo</ion-button>
+    </app-empty-state>
+    }
+  </section>
+
+  <ion-modal
+    [isOpen]="helpOpen()"
+    (didDismiss)="helpOpen.set(false)"
+    [initialBreakpoint]="0.62"
+    [breakpoints]="[0, 0.62]"
+  >
+    <ng-template>
+      <div class="help">
+        <h2>How it works</h2>
+        <app-how-it-works></app-how-it-works>
+        <ion-button expand="block" color="light" (click)="helpOpen.set(false)">Got it</ion-button>
+      </div>
+    </ng-template>
+  </ion-modal>
+</ion-content>

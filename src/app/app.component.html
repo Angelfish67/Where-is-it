@@ -1,0 +1,9 @@
+<ion-app>
+  @if (!network.online()) {
+  <div class="offline" role="status">
+    <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+    You’re offline. Photos and guesses need a connection.
+  </div>
+  }
+  <ion-router-outlet></ion-router-outlet>
+</ion-app>

@@ -1,0 +1,20 @@
+<ion-tabs>
+  <ion-tab-bar slot="bottom">
+    <ion-tab-button tab="feed" href="/tabs/feed">
+      <ion-icon aria-hidden="true" name="compass"></ion-icon>
+      <ion-label>Play</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="post" href="/tabs/post" class="post" aria-label="Post a photo">
+      <span class="plus"><ion-icon aria-hidden="true" name="add"></ion-icon></span>
+    </ion-tab-button>
+
+    <ion-tab-button tab="profile" href="/tabs/profile">
+      <ion-icon aria-hidden="true" name="person-circle"></ion-icon>
+      <ion-label>Profile</ion-label>
+      @if (pending() > 0) {
+      <ion-badge color="primary" [attr.aria-label]="pending() + ' friend requests'">{{ pending() }}</ion-badge>
+      }
+    </ion-tab-button>
+  </ion-tab-bar>
+</ion-tabs>

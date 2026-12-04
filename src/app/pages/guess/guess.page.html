@@ -1,0 +1,93 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/feed" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ title() }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [scrollY]="false">
+  @if (!ready()) {
+  <div class="center"><ion-spinner name="crescent" aria-label="Loading"></ion-spinner></div>
+  } @else if (locked()) {
+  <app-empty-state
+    icon="lock-closed-outline"
+    heading="Post yours to play"
+    text="Share today’s photo first. Then you can guess what your friends posted."
+  >
+    <ion-button routerLink="/tabs/post">Post today’s photo</ion-button>
+  </app-empty-state>
+  } @else if (spot(); as s) {
+  <div class="layout">
+    <div
+      class="photo"
+      [class.zoomed]="zoomed()"
+      [style.background-image]="photoUrl() ? 'url(' + photoUrl() + ')' : null"
+      role="img"
+      aria-label="Photo to guess"
+    >
+      <span class="chip on-photo time"
+        ><ion-icon name="time-outline" aria-hidden="true"></ion-icon>{{ timeLeft(s.expires_at) }}</span
+      >
+      <button
+        type="button"
+        class="zoom"
+        (click)="zoomed.set(!zoomed())"
+        [attr.aria-label]="zoomed() ? 'Make photo smaller' : 'Make photo bigger'"
+        [attr.aria-pressed]="zoomed()"
+      >
+        <ion-icon [name]="zoomed() ? 'contract-outline' : 'expand-outline'" aria-hidden="true"></ion-icon>
+      </button>
+      @if (s.hint) {
+      <span class="hint"><ion-icon name="bulb-outline" aria-hidden="true"></ion-icon>{{ s.hint }}</span>
+      }
+    </div>
+
+    <div class="map">
+      @if (isOpen(s.expires_at)) {
+      <app-map-picker
+        prompt="Tap where you think this is"
+        [start]="start()"
+        (picked)="guess.set($event)"
+      ></app-map-picker>
+      } @else {
+      <app-empty-state
+        icon="lock-closed-outline"
+        heading="This photo is closed"
+        text="Photos can only be guessed for 24 hours after posting."
+      ></app-empty-state>
+      }
+    </div>
+
+    <div class="bar">
+      @if (error()) {
+      <div class="form-error" role="alert">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        <span>{{ error() }}</span>
+      </div>
+      }
+      <div class="actions">
+        <ion-button color="light" [disabled]="!guess() || busy()" (click)="clearGuess()">Clear</ion-button>
+        <ion-button class="go" [disabled]="!guess() || busy() || !isOpen(s.expires_at)" (click)="confirmSubmit()">
+          @if (busy()) {
+          <ion-spinner name="crescent" aria-label="Submitting"></ion-spinner>
+          } @else { Submit guess }
+        </ion-button>
+      </div>
+      <p class="instruction small muted" aria-live="polite">
+        {{ guess() ? 'Drag the pin to fine-tune. You only get one guess.' : 'Place a pin on the map to guess.' }}
+      </p>
+    </div>
+  </div>
+  } @else {
+  <app-empty-state
+    icon="alert-circle-outline"
+    heading="Photo not available"
+    [text]="error() || 'It may have been deleted.'"
+    tone="error"
+  >
+    <ion-button routerLink="/tabs/feed">Back to Play</ion-button>
+  </app-empty-state>
+  }
+</ion-content>

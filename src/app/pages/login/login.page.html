@@ -1,0 +1,116 @@
+<ion-content>
+  <main class="wrap">
+    <header class="brand">
+      <h1 class="wordmark">{{ appName }}</h1>
+      <p>One photo a day. Your friends guess where you took it.</p>
+    </header>
+
+    @if (!configured) {
+    <div class="form-error" role="alert">
+      <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+      <span>
+        The app is not connected to Supabase yet. Copy <code>.env.example</code> to <code>.env</code>, add your URL and
+        key, then restart the app.
+      </span>
+    </div>
+    }
+
+    <form (ngSubmit)="submit()" novalidate>
+      <h2>{{ mode() === 'login' ? 'Log in' : 'Create your account' }}</h2>
+
+      @if (mode() === 'register') {
+      <div>
+        <span class="field-label" aria-hidden="true">Username</span>
+        <ion-input
+          class="field"
+          fill="outline"
+          name="username"
+          aria-label="Username"
+          autocapitalize="off"
+          autocomplete="username"
+          placeholder="e.g. alex.m"
+          [helperText]="fieldErrors().username ? undefined : usernameFree() ? '✓ Available' : 'Friends find you by this name'"
+          [class.has-error]="!!fieldErrors().username"
+          [attr.aria-invalid]="!!fieldErrors().username"
+          [class.ok]="usernameFree() === true"
+          [(ngModel)]="username"
+          (ionInput)="clearError('username')"
+          (ionBlur)="checkUsername()"
+        ></ion-input>
+        @if (fieldErrors().username; as msg) {
+        <p class="field-error" role="alert">{{ msg }}</p>
+        }
+      </div>
+      }
+
+      <div>
+        <span class="field-label" aria-hidden="true">Email</span>
+        <ion-input
+          class="field"
+          fill="outline"
+          type="email"
+          name="email"
+          aria-label="Email"
+          inputmode="email"
+          autocomplete="email"
+          placeholder="name@example.com"
+          [class.has-error]="!!fieldErrors().email"
+          [attr.aria-invalid]="!!fieldErrors().email"
+          [(ngModel)]="email"
+          (ionInput)="clearError('email')"
+        ></ion-input>
+        @if (fieldErrors().email; as msg) {
+        <p class="field-error" role="alert">{{ msg }}</p>
+        }
+      </div>
+
+      <div>
+        <span class="field-label" aria-hidden="true">Password</span>
+        <ion-input
+          class="field"
+          fill="outline"
+          type="password"
+          name="password"
+          aria-label="Password"
+          [placeholder]="mode() === 'login' ? 'Your password' : 'At least 6 characters'"
+          [autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+          [class.has-error]="!!fieldErrors().password"
+          [attr.aria-invalid]="!!fieldErrors().password"
+          [(ngModel)]="password"
+          (ionInput)="clearError('password')"
+        >
+          <ion-input-password-toggle slot="end" color="medium"></ion-input-password-toggle>
+        </ion-input>
+        @if (fieldErrors().password; as msg) {
+        <p class="field-error" role="alert">{{ msg }}</p>
+        }
+      </div>
+
+      @if (error()) {
+      <div class="form-error" role="alert">
+        <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+        <span>{{ error() }}</span>
+      </div>
+      } @if (info()) {
+      <div class="form-info" role="status">
+        <ion-icon name="checkmark-circle-outline" aria-hidden="true"></ion-icon>
+        <span>{{ info() }}</span>
+      </div>
+      }
+
+      <ion-button expand="block" type="submit" [disabled]="busy()">
+        @if (busy()) {
+        <ion-spinner name="crescent" aria-label="Please wait"></ion-spinner>
+        } @else { {{ mode() === 'login' ? 'Log in' : 'Create account' }} }
+      </ion-button>
+    </form>
+
+    <p class="switch">
+      @if (mode() === 'login') { New here?
+      <button type="button" (click)="setMode('register')">Create an account</button>
+      } @else { Already have an account?
+      <button type="button" (click)="setMode('login')">Log in</button>
+      }
+    </p>
+  </main>
+</ion-content>

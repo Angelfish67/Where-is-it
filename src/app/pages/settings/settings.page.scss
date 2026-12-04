@@ -1,0 +1,52 @@
+.rows > li {
+  border-bottom: 0.5px solid var(--app-border);
+
+  > ion-icon {
+    flex: none;
+    font-size: 22px;
+  }
+}
+
+ion-toggle {
+  flex: 1;
+  min-height: 44px;
+  --track-background-checked: var(--ion-color-primary);
+  --handle-background-checked: #0a0a0a;
+
+  &::part(label) {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+  }
+}
+
+.title {
+  font-size: 16px;
+}
+
+.grow-text {
+  flex: 1;
+}
+
+.row-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ion-text-color);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.note {
+  margin: 10px 0 0;
+  line-height: 1.4;
+}
+
+.offline {
+  color: var(--ion-color-danger);
+  font-weight: 700;
+}

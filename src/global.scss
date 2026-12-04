@@ -1,0 +1,334 @@
+/* Core CSS required for Ionic components to work properly */
+@import '@ionic/angular/css/core.css';
+
+/* Basic CSS for apps built with Ionic */
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
+
+/* Optional CSS utils */
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
+
+/* Dark palette is switched on by hand (class .ion-palette-dark on <html>, see ThemeService) */
+@import '@ionic/angular/css/palettes/dark.class.css';
+
+/* ============================================================
+   Shared UI building blocks
+   ============================================================ */
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+ion-toolbar {
+  --border-width: 0 !important;
+  --min-height: 48px;
+}
+
+ion-title {
+  font-weight: 700;
+  font-size: 17px;
+}
+
+/* Keeps content readable on tablets/desktop (ISO 9241-112) */
+.page {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 4px 16px 32px;
+}
+
+/* App name as a wordmark */
+.wordmark {
+  margin: 0;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.045em;
+  text-transform: lowercase;
+  line-height: 1;
+}
+
+.muted {
+  color: var(--app-muted);
+}
+
+.small {
+  font-size: 14px;
+}
+
+.label {
+  margin: 28px 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Status chips: always text, never colour alone (accessibility) */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  background: var(--app-surface-2);
+  color: var(--ion-text-color);
+
+  ion-icon {
+    font-size: 13px;
+  }
+
+  &.accent {
+    background: var(--app-accent);
+    color: var(--app-accent-ink);
+  }
+
+  &.on-photo {
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* Avatar with initial */
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--app-surface-2);
+  color: var(--ion-text-color);
+  font-weight: 700;
+  font-size: 15px;
+  text-transform: uppercase;
+
+  &.sm {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+
+  &.xl {
+    width: 84px;
+    height: 84px;
+    font-size: 34px;
+  }
+}
+
+/* Plain list rows separated by hairlines */
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  > li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 8px 0;
+  }
+
+  .grow {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+
+    > * {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+/* Inline error/hint messages (error tolerance) */
+.form-error {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--app-radius-sm);
+  background: rgba(var(--ion-color-danger-rgb), 0.14);
+  color: var(--ion-color-danger);
+  font-size: 14px;
+  line-height: 1.4;
+
+  ion-icon {
+    flex: none;
+    font-size: 18px;
+    margin-top: 1px;
+  }
+}
+
+.form-info {
+  @extend .form-error;
+  background: rgba(var(--ion-color-success-rgb), 0.14);
+  color: var(--ion-color-success);
+}
+
+/* Buttons: 46px high, plain labels (ISO 9241-171 / WCAG target size) */
+ion-button {
+  --border-radius: 10px;
+  --box-shadow: none;
+  min-height: 46px;
+  margin-inline: 0;
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+ion-button[size='small'] {
+  --padding-start: 14px;
+  --padding-end: 14px;
+  min-height: 34px;
+  font-size: 14px;
+}
+
+/* Text fields: filled, borderless until focused */
+ion-input.field,
+ion-textarea.field {
+  --background: var(--app-surface-2);
+  --border-color: transparent;
+  --border-radius: 10px;
+  --border-width: 1px;
+  --highlight-color-focused: var(--ion-text-color);
+  --highlight-color-valid: var(--ion-text-color);
+  --placeholder-color: var(--app-muted);
+  --placeholder-opacity: 1;
+  --padding-start: 14px;
+  --padding-end: 14px;
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.field-label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--app-muted);
+}
+
+/* Square icon button */
+.icon-btn {
+  flex: none;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ion-text-color);
+  font-size: 24px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* Small dot: "something new here" */
+.dot-badge {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--app-accent);
+  color: var(--app-accent-ink);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* Visible keyboard focus */
+:focus-visible {
+  outline: 2px solid var(--app-accent-text);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Dialogs and sheets */
+ion-alert {
+  --backdrop-opacity: 0.6;
+}
+
+ion-modal {
+  --background: var(--app-modal-bg);
+  --border-radius: 16px;
+}
+
+ion-toast {
+  --border-radius: 12px;
+  font-weight: 600;
+}
+
+/* ============================================================
+   Map pins (Leaflet divIcon)
+   ============================================================ */
+
+.pin {
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 2px solid #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  display: grid !important;
+  place-items: center;
+
+  span {
+    transform: rotate(45deg);
+    color: #fff;
+    font:
+      700 13px/1 system-ui,
+      sans-serif;
+  }
+}
+
+.pin-me {
+  background: var(--pin-me);
+  border-color: #0a0a0a;
+
+  span {
+    color: #0a0a0a;
+  }
+}
+.pin-other {
+  background: var(--pin-other);
+}
+.pin-solution {
+  background: var(--pin-solution);
+}
+
+.leaflet-container {
+  font: inherit;
+  background: var(--app-surface-2);
+}
+
+.leaflet-control-attribution {
+  font-size: 10px;
+}
+
+.leaflet-bar a {
+  color: #111;
+}

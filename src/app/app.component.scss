@@ -1,0 +1,25 @@
+/* Offline banner: sits above every page, does not block taps */
+.offline {
+  position: fixed;
+  z-index: 30000;
+  top: calc(var(--ion-safe-area-top, 0px) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--ion-color-danger);
+  color: var(--ion-color-danger-contrast);
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+
+  ion-icon {
+    flex: none;
+    font-size: 17px;
+  }
+}

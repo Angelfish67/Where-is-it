@@ -1,0 +1,112 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="isCreator() ? '/tabs/profile' : '/tabs/feed'" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ isCreator() ? 'Your photo' : creatorName() }}</ion-title>
+    @if (isCreator()) {
+    <ion-buttons slot="end">
+      <ion-button color="danger" (click)="confirmDelete()" aria-label="Delete photo">
+        <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    }
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  @if (!ready()) {
+  <div class="center"><ion-spinner name="crescent" aria-label="Loading"></ion-spinner></div>
+  } @else if (!spot()) {
+  <app-empty-state icon="alert-circle-outline" heading="Couldn’t load results" [text]="error()" tone="error">
+    <ion-button routerLink="/tabs/feed">Back to Play</ion-button>
+  </app-empty-state>
+  } @else {
+  <div class="map">
+    <app-result-map [solution]="solution()" [guesses]="board()" [myId]="myId()"></app-result-map>
+    <div class="legend" aria-hidden="true">
+      <span><i class="dot solution"></i>Photo</span>
+      @if (!isCreator()) {
+      <span><i class="dot me"></i>You</span>
+      }
+      <span><i class="dot other"></i>Others</span>
+    </div>
+    @if (photoUrl()) {
+    <img class="thumb" [src]="photoUrl()" alt="The photo" />
+    }
+  </div>
+
+  <div class="page">
+    @if (error()) {
+    <div class="form-error" role="alert">
+      <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+      <span>{{ error() }}</span>
+    </div>
+    }
+
+    <!-- What the player wants to know first: how did I do? -->
+    @if (me(); as m) {
+    <section class="hero" aria-label="Your result">
+      <p class="verdict">{{ verdict(m.distance_m) }}</p>
+      <h2>
+        <span class="place">{{ ordinal(m.place) }}</span>
+        <span class="of">of {{ board().length }}</span>
+      </h2>
+      <dl class="figures">
+        <div>
+          <dd>{{ formatDistance(m.distance_m) }}</dd>
+          <dt>away</dt>
+        </div>
+        <div>
+          <dd>{{ formatPoints(m.points) }}</dd>
+          <dt>of {{ formatPoints(MAX_POINTS) }} points</dt>
+        </div>
+      </dl>
+      <ion-progress-bar [value]="m.points / MAX_POINTS" aria-hidden="true"></ion-progress-bar>
+    </section>
+    } @else if (isCreator()) {
+    <section class="hero">
+      <p class="verdict">{{ isOpen(spot()!.expires_at) ? timeLeft(spot()!.expires_at) : 'Closed' }}</p>
+      <h2>
+        <span class="place">{{ board().length }}</span>
+        <span class="of">{{ board().length === 1 ? 'guess' : 'guesses' }}</span>
+      </h2>
+    </section>
+    }
+
+    <div class="board-head">
+      <h3>Ranking</h3>
+      <span class="state small" role="status">
+        @if (isOpen(spot()!.expires_at)) {
+        <i class="live" aria-hidden="true"></i>Live · {{ timeLeft(spot()!.expires_at) }} } @else { Final }
+      </span>
+    </div>
+    <ol class="board">
+      @for (e of board(); track e.user_id) {
+      <li [class.mine]="e.user_id === myId()" [attr.aria-current]="e.user_id === myId() ? 'true' : null">
+        <span class="pos">{{ medal(e.place) || e.place }}</span>
+        <span class="avatar" aria-hidden="true">{{ e.username.charAt(0) }}</span>
+        <span class="who">
+          <strong>{{ e.user_id === myId() ? 'You' : e.username }}</strong>
+          <span class="muted small">{{ formatDistance(e.distance_m) }} away</span>
+        </span>
+        <span class="pts">{{ formatPoints(e.points) }}</span>
+      </li>
+      } @empty {
+      <li class="empty muted">No one has guessed yet. New guesses show up here live.</li>
+      }
+    </ol>
+
+    <button type="button" class="rules-toggle" (click)="showRules.set(!showRules())" [attr.aria-expanded]="showRules()">
+      <ion-icon name="help-circle-outline" aria-hidden="true"></ion-icon>
+      How points work
+    </button>
+    @if (showRules()) {
+    <p class="rules muted small">
+      A perfect guess scores {{ formatPoints(MAX_POINTS) }} points. Points drop quickly with distance: about 3,000 at 1
+      km, 400 at 5 km and almost nothing beyond 15 km. Everyone who guessed this photo is ranked here, friends or not.
+    </p>
+    }
+  </div>
+  }
+</ion-content>

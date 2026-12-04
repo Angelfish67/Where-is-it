@@ -1,0 +1,141 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>New photo</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page">
+    @if (checking()) {
+    <div class="center"><ion-spinner name="crescent" aria-label="Loading"></ion-spinner></div>
+    } @else if (alreadyPosted()) {
+    <section class="done">
+      <ion-icon name="checkmark-circle" aria-hidden="true"></ion-icon>
+      <h2>Posted for today</h2>
+      <p class="muted">Your friends’ photos are unlocked. You can post again tomorrow.</p>
+      <ion-button expand="block" routerLink="/tabs/feed">Guess friends’ photos</ion-button>
+      <ion-button expand="block" color="light" routerLink="/tabs/profile">See my photos</ion-button>
+    </section>
+    } @else {
+    <!-- Photo -->
+    @if (photo(); as p) {
+    <div class="frame">
+      <img [src]="p.previewUrl" alt="Preview of your photo" />
+      <button type="button" class="retake" (click)="takePhoto()">
+        <ion-icon name="refresh-outline" aria-hidden="true"></ion-icon>
+        Change
+      </button>
+    </div>
+    } @else {
+    <button class="frame shoot" type="button" (click)="takePhoto()">
+      <span class="ring"><ion-icon name="camera" aria-hidden="true"></ion-icon></span>
+      <strong>Add today’s photo</strong>
+      <span class="muted small">A street, a view, a corner only locals know</span>
+    </button>
+    }
+
+    <!-- Location -->
+    <h2 class="label" id="loc-title">Where was it taken?</h2>
+    <div class="choice" role="group" aria-labelledby="loc-title">
+      <button
+        type="button"
+        [class.on]="position()?.source === 'gps'"
+        [attr.aria-pressed]="position()?.source === 'gps'"
+        [disabled]="locating()"
+        (click)="useCurrentLocation()"
+      >
+        @if (locating()) {
+        <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
+        } @else {
+        <ion-icon
+          [name]="position()?.source === 'gps' ? 'checkmark' : 'navigate-outline'"
+          aria-hidden="true"
+        ></ion-icon>
+        } Current location
+      </button>
+      <button
+        type="button"
+        [class.on]="position()?.source === 'map'"
+        [attr.aria-pressed]="position()?.source === 'map'"
+        (click)="openMap()"
+      >
+        <ion-icon [name]="position()?.source === 'map' ? 'checkmark' : 'map-outline'" aria-hidden="true"></ion-icon>
+        Choose on map
+      </button>
+    </div>
+
+    <p class="status small" role="status" aria-live="polite">
+      @if (locating()) { Finding your location… } @else if (position(); as pos) { @if (pos.source === 'gps') { Using
+      your current location, accurate to ± {{ pos.accuracy | number: '1.0-0' }} m. } @else { Pinned on the map at {{
+      pos.lat | number: '1.4-4' }}, {{ pos.lng | number: '1.4-4' }}.
+      <button type="button" class="link" (click)="openMap()">Change</button>
+      } } @else if (locationError()) {
+      <span class="err">{{ locationError() }}</span>
+      } @else { Use where you are now, or pick the place yourself. }
+    </p>
+    @if (poorAccuracy()) {
+    <p class="warn small">
+      <ion-icon name="warning-outline" aria-hidden="true"></ion-icon>
+      That’s not very precise. Try again outside, or choose the place on the map.
+    </p>
+    }
+    <p class="privacy muted small">
+      <ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon>
+      Friends only see the location after they’ve guessed.
+    </p>
+
+    <!-- Hint -->
+    <h2 class="label">Hint <span class="muted optional">optional</span></h2>
+    <ion-textarea
+      class="field"
+      fill="outline"
+      aria-label="Hint"
+      [counter]="true"
+      [maxlength]="80"
+      [autoGrow]="true"
+      [rows]="1"
+      placeholder="Give your friends a small clue"
+      [(ngModel)]="hint"
+    ></ion-textarea>
+
+    @if (error()) {
+    <div class="form-error" role="alert">
+      <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
+      <span>{{ error() }}</span>
+    </div>
+    }
+
+    <ion-button expand="block" class="submit" [disabled]="!!blocker() || busy()" (click)="post()">
+      @if (busy()) {
+      <ion-spinner name="crescent" aria-label="Posting"></ion-spinner>
+      } @else { Post photo }
+    </ion-button>
+    <p class="blocker muted small">{{ blocker() || 'One photo a day. Open for guesses for 24 hours.' }}</p>
+    }
+  </div>
+
+  <!-- Choose the location by hand -->
+  <ion-modal [isOpen]="mapOpen()" (didDismiss)="mapOpen.set(false)">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-buttons slot="start">
+            <ion-button color="medium" (click)="mapOpen.set(false)">Cancel</ion-button>
+          </ion-buttons>
+          <ion-title>Photo location</ion-title>
+          <ion-buttons slot="end">
+            <ion-button [strong]="true" [disabled]="!mapDraft()" (click)="confirmMap()">Done</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content [scrollY]="false">
+        <app-map-picker
+          prompt="Tap where the photo was taken"
+          [start]="mapDraft()"
+          [initialPin]="mapDraft()"
+          (picked)="mapDraft.set($event)"
+        ></app-map-picker>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

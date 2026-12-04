@@ -1,0 +1,81 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/profile" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Friends</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page">
+    <form class="add" (ngSubmit)="addFriend()">
+      <ion-input
+        class="field"
+        fill="outline"
+        name="query"
+        aria-label="Username or friend code"
+        placeholder="Username or friend code"
+        autocapitalize="off"
+        autocorrect="off"
+        enterkeyhint="send"
+        [(ngModel)]="query"
+        (ionInput)="addError.set('')"
+      ></ion-input>
+      <ion-button type="submit" [disabled]="adding()">
+        @if (adding()) {
+        <ion-spinner name="crescent" aria-label="Sending"></ion-spinner>
+        } @else { Add }
+      </ion-button>
+    </form>
+    @if (addError()) {
+    <p class="add-error small" role="alert">{{ addError() }}</p>
+    } @else if (profile(); as p) {
+    <p class="muted small help">
+      Your friends can add you with <strong>{{ p.username }}</strong> or code <strong>{{ p.friend_code }}</strong>.
+    </p>
+    } @if (incoming().length) {
+    <h2 class="label">Requests</h2>
+    <ul class="rows">
+      @for (f of incoming(); track f.id) {
+      <li>
+        <span class="avatar" aria-hidden="true">{{ f.otherName.charAt(0) }}</span>
+        <span class="grow"><strong>{{ f.otherName }}</strong><span class="muted small">wants to be friends</span></span>
+        <ion-button size="small" (click)="accept(f)">Accept</ion-button>
+        <ion-button size="small" color="light" (click)="decline(f)">Decline</ion-button>
+      </li>
+      }
+    </ul>
+    }
+
+    <h2 class="label">Your friends</h2>
+    <ul class="rows">
+      @for (f of friends(); track f.id) {
+      <li>
+        <span class="avatar" aria-hidden="true">{{ f.otherName.charAt(0) }}</span>
+        <span class="grow"><strong>{{ f.otherName }}</strong></span>
+        <ion-button size="small" color="light" (click)="unfriend(f)" [attr.aria-label]="'Remove ' + f.otherName"
+          >Remove</ion-button
+        >
+      </li>
+      } @empty { @if (loaded()) {
+      <li class="none muted">No friends yet. Add someone above to see their photos.</li>
+      } }
+    </ul>
+
+    @if (outgoing().length) {
+    <h2 class="label">Sent</h2>
+    <ul class="rows">
+      @for (f of outgoing(); track f.id) {
+      <li>
+        <span class="avatar" aria-hidden="true">{{ f.otherName.charAt(0) }}</span>
+        <span class="grow"
+          ><strong>{{ f.otherName }}</strong><span class="muted small">Waiting for an answer</span></span
+        >
+        <ion-button size="small" color="light" (click)="cancelRequest(f)">Withdraw</ion-button>
+      </li>
+      }
+    </ul>
+    }
+  </div>
+</ion-content>
