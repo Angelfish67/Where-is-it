@@ -3,9 +3,7 @@ import { Injectable } from '@angular/core';
 import type { LatLng } from '../core/models';
 
 export interface Place extends LatLng {
-  /** Main line, e.g. "Bahnhofstrasse 1" or "Zürich HB" */
   title: string;
-  /** Second line, e.g. "8001 Zürich, Switzerland" */
   detail: string;
 }
 
@@ -14,15 +12,10 @@ interface PhotonFeature {
   properties: Partial<Record<'name' | 'street' | 'housenumber' | 'postcode' | 'city' | 'state' | 'country', string>>;
 }
 
-/**
- * Address search (geocoding) with Photon, a free search service built on OpenStreetMap data.
- * No API key needed. https://photon.komoot.io
- */
 @Injectable({ providedIn: 'root' })
 export class GeocodeService {
   private controller?: AbortController;
 
-  /** Searches addresses and places. Results near `near` come first. A newer search cancels the previous one. */
   async search(query: string, near?: LatLng): Promise<Place[]> {
     this.controller?.abort();
     const controller = new AbortController();

@@ -42,10 +42,7 @@
       <ion-icon name="alert-circle-outline" aria-hidden="true"></ion-icon>
       <span>{{ error() }}</span>
     </div>
-    }
-
-    <!-- What the player wants to know first: how did I do? -->
-    @if (me(); as m) {
+    } @if (me(); as m) {
     <section class="hero" aria-label="Your result">
       <p class="verdict">{{ verdict(m.distance_m) }}</p>
       <h2>
@@ -85,7 +82,7 @@
       @for (e of board(); track e.user_id) {
       <li [class.mine]="e.user_id === myId()" [attr.aria-current]="e.user_id === myId() ? 'true' : null">
         <span class="pos">{{ medal(e.place) || e.place }}</span>
-        <span class="avatar" aria-hidden="true">{{ e.username.charAt(0) }}</span>
+        <app-avatar [name]="e.username" [path]="e.avatar_path"></app-avatar>
         <span class="who">
           <strong>{{ e.user_id === myId() ? 'You' : e.username }}</strong>
           <span class="muted small">{{ formatDistance(e.distance_m) }} away</span>

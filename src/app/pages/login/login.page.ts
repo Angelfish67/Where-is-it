@@ -5,6 +5,7 @@ import { IonButton, IonContent, IonIcon, IonInput, IonInputPasswordToggle, IonSp
 import { addIcons } from 'ionicons';
 import { alertCircleOutline, checkmarkCircleOutline } from 'ionicons/icons';
 
+import { logError } from '../../core/errors';
 import { APP_NAME } from '../../core/format';
 import { errorMessage, isSupabaseConfigured } from '../../core/supabase';
 import { AuthService, USERNAME_PATTERN } from '../../services/auth.service';
@@ -29,7 +30,6 @@ export class LoginPage {
   readonly error = signal('');
   readonly info = signal('');
   readonly fieldErrors = signal<FieldErrors>({});
-  /** null = not checked yet */
   readonly usernameFree = signal<boolean | null>(null);
 
   email = '';
@@ -47,12 +47,10 @@ export class LoginPage {
     this.fieldErrors.set({});
   }
 
-  /** Hides a field's error as soon as the user edits the field */
   clearError(field: keyof FieldErrors): void {
     if (this.fieldErrors()[field]) this.fieldErrors.update((e) => ({ ...e, [field]: undefined }));
   }
 
-  /** Checks the username as soon as the user leaves the field (early feedback) */
   async checkUsername(): Promise<void> {
     this.usernameFree.set(null);
     const name = this.username.trim().toLowerCase();
@@ -66,8 +64,12 @@ export class LoginPage {
       const free = await this.auth.isUsernameAvailable(name);
       this.usernameFree.set(free);
       if (!free) this.fieldErrors.update((e) => ({ ...e, username: `“${name}” is already taken` }));
-    } catch {
-      // Checked again on submit
+    } catch (e) {
+      logError('Username check', e);
+      this.fieldErrors.update((errors) => ({
+        ...errors,
+        username: 'Couldn’t check the username right now. It will be checked again when you sign up.',
+      }));
     }
   }
 

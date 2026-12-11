@@ -1,5 +1,3 @@
-// Reads the Supabase credentials from .env and writes them to
-// src/environments/supabase.config.ts (not committed to Git).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const env = {};

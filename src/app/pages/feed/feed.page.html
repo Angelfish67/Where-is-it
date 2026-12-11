@@ -9,7 +9,9 @@
     </section>
     } @else {
     <header class="top" [class.plain]="loading() || !visible().length">
-      <span></span>
+      <a class="icon-btn" routerLink="/discover" aria-label="Discover artists">
+        <ion-icon name="musical-notes-outline" aria-hidden="true"></ion-icon>
+      </a>
       <div class="tabs" role="tablist" aria-label="Filter photos">
         <button
           type="button"
@@ -49,6 +51,15 @@
     } @else if (error()) {
     <app-empty-state icon="cloud-offline-outline" heading="Couldn’t load photos" [text]="error()" tone="error">
       <ion-button (click)="retry()">Try again</ion-button>
+    </app-empty-state>
+    } @else if (items().length === 0 && hasFriends()) {
+    <app-empty-state
+      icon="images-outline"
+      heading="No photos yet"
+      text="Your friends haven’t posted yet. Post your own photo, theirs will show up here."
+    >
+      <ion-button routerLink="/tabs/post">Post your own photo</ion-button>
+      <ion-button fill="clear" color="medium" routerLink="/friends">Add more friends</ion-button>
     </app-empty-state>
     } @else if (items().length === 0) {
     <app-empty-state
@@ -95,7 +106,7 @@
 
         <div class="info">
           <div class="who">
-            <span class="avatar sm" aria-hidden="true">{{ s.creator_name.charAt(0) }}</span>
+            <app-avatar [name]="s.creator_name" [path]="s.creator_avatar" size="sm"></app-avatar>
             <strong>{{ s.creator_name }}</strong>
             <span class="when">{{ timeAgo(s.created_at) }}</span>
           </div>

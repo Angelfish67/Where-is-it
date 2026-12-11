@@ -2,7 +2,6 @@ import { createClient } from '@supabase/supabase-js';
 
 import { supabaseConfig } from '../../environments/supabase.config';
 
-/** true once .env contains URL and key */
 export const isSupabaseConfigured = !!supabaseConfig.url && !!supabaseConfig.anonKey;
 
 export const supabase = createClient(
@@ -10,10 +9,6 @@ export const supabase = createClient(
   supabaseConfig.anonKey || 'not-configured',
 );
 
-/**
- * Turns technical errors into messages that say what happened and what to do
- * (ISO 9241-110 error tolerance: understandable error messages).
- */
 export function errorMessage(err: unknown): string {
   const raw = err && typeof err === 'object' && 'message' in err ? String((err as { message: string }).message) : '';
 

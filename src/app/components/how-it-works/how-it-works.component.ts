@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 
-/** Three-step explanation of the game (ISO 9241-110: suitability for learning) */
 @Component({
   selector: 'app-how-it-works',
   template: `

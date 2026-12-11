@@ -18,8 +18,10 @@ import {
 import { addIcons } from 'ionicons';
 import { alertCircleOutline, helpCircleOutline, trashOutline } from 'ionicons/icons';
 
+import { AvatarComponent } from '../../components/avatar/avatar.component';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { ResultMapComponent } from '../../components/result-map/result-map.component';
+import { logError } from '../../core/errors';
 import { MAX_POINTS, formatDistance, formatPoints, isOpen, medal, ordinal, timeLeft, verdict } from '../../core/format';
 import type { LatLng, LeaderboardEntry, Spot } from '../../core/models';
 import { errorMessage } from '../../core/supabase';
@@ -32,6 +34,7 @@ import { SpotService } from '../../services/spot.service';
   styleUrls: ['result.page.scss'],
   imports: [
     RouterLink,
+    AvatarComponent,
     IonHeader,
     IonToolbar,
     IonButtons,
@@ -77,12 +80,14 @@ export class ResultPage implements ViewWillEnter, ViewDidLeave {
   readonly timeLeft = timeLeft;
 
   private unwatch?: () => void;
+  private left = false;
 
   constructor() {
     addIcons({ helpCircleOutline, trashOutline, alertCircleOutline });
   }
 
   async ionViewWillEnter(): Promise<void> {
+    this.left = false;
     try {
       const spot = await this.spots.getSpot(this.id());
       this.spot.set(spot);
@@ -93,8 +98,10 @@ export class ResultPage implements ViewWillEnter, ViewDidLeave {
       this.photoUrl.set(url);
       this.solution.set(solution);
       await this.loadBoard();
-      // Live: new guesses appear on the map and in the ranking right away
-      this.unwatch = this.spots.watchGuesses(spot.id, () => void this.loadBoard());
+      if (this.left) return;
+      this.unwatch = this.spots.watchGuesses(spot.id, () => {
+        this.loadBoard().catch((e: unknown) => logError('Leaderboard refresh', e));
+      });
     } catch (e) {
       this.error.set(errorMessage(e));
     } finally {
@@ -103,7 +110,9 @@ export class ResultPage implements ViewWillEnter, ViewDidLeave {
   }
 
   ionViewDidLeave(): void {
+    this.left = true;
     this.unwatch?.();
+    this.unwatch = undefined;
   }
 
   async confirmDelete(): Promise<void> {

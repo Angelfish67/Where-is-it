@@ -13,25 +13,38 @@
   <div class="page">
     @if (profile(); as p) {
     <section class="head">
-      <span class="avatar xl" aria-hidden="true">{{ p.username.charAt(0) }}</span>
+      <button
+        type="button"
+        class="avatar-btn"
+        (click)="editAvatar()"
+        [disabled]="avatarBusy()"
+        [attr.aria-label]="p.avatar_path ? 'Change profile picture' : 'Add profile picture'"
+      >
+        <app-avatar [name]="p.username" [path]="p.avatar_path" size="xl"></app-avatar>
+        @if (avatarBusy()) {
+        <span class="avatar-busy"><ion-spinner name="crescent" aria-label="Saving picture"></ion-spinner></span>
+        } @else {
+        <span class="avatar-edit" aria-hidden="true"><ion-icon name="camera-outline"></ion-icon></span>
+        }
+      </button>
       <div class="counts">
         <div>
           <strong>{{ photos().length }}</strong>
-          <span>photos</span>
+          <span>{{ noun(photos().length, 'photo', 'photos') }}</span>
         </div>
         <a
           routerLink="/friends"
-          [attr.aria-label]="friendCount() + ' friends' + (pending() ? ', ' + pending() + ' new requests' : '')"
+          [attr.aria-label]="plural(friendCount(), 'friend', 'friends') + (pending() ? ', ' + plural(pending(), 'new request', 'new requests') : '')"
         >
           <strong>{{ friendCount() }}</strong>
-          <span>friends</span>
+          <span>{{ noun(friendCount(), 'friend', 'friends') }}</span>
           @if (pending()) {
           <i class="dot-badge" aria-hidden="true">{{ pending() }}</i>
           }
         </a>
         <div>
           <strong>{{ stats()?.wins ?? 0 }}</strong>
-          <span>wins</span>
+          <span>{{ noun(stats()?.wins ?? 0, 'win', 'wins') }}</span>
         </div>
       </div>
     </section>
@@ -48,6 +61,29 @@
       <ion-button color="light" (click)="shareCode()">Invite friends</ion-button>
       <ion-button color="light" routerLink="/friends">Add friends</ion-button>
     </div>
+
+    <section class="friends" aria-labelledby="friends-title">
+      <div class="friends-head">
+        <h2 id="friends-title" class="label">Friends</h2>
+        @if (friends().length) {
+        <a routerLink="/friends" class="see-all">See all</a>
+        }
+      </div>
+      @if (friends().length) {
+      <ul class="friend-row">
+        @for (f of friends(); track f.id) {
+        <li>
+          <a routerLink="/friends" [attr.aria-label]="f.otherName">
+            <app-avatar [name]="f.otherName" [path]="f.otherAvatar" size="lg"></app-avatar>
+            <span>{{ f.otherName }}</span>
+          </a>
+        </li>
+        }
+      </ul>
+      } @else if (loaded()) {
+      <p class="muted small no-friends">No friends yet. Invite someone or add them with their username or code.</p>
+      }
+    </section>
     } @if (facts().length) {
     <dl class="facts">
       @for (f of facts(); track f.label) {
@@ -60,7 +96,6 @@
     }
   </div>
 
-  <!-- Your photos -->
   <section class="wall" aria-label="Your photos">
     @if (photos().length) {
     <ul class="grid">

@@ -2,14 +2,13 @@
 <html lang="en" class="ion-palette-dark">
   <head>
     <meta charset="utf-8" />
-    <title>Where's That?</title>
+    <title>Daily Spot</title>
     <meta name="theme-color" content="#000000" />
 
     <base href="/" />
 
     <meta name="color-scheme" content="dark" />
     <script>
-      // Apply the stored theme before the app starts (no white/black flash)
       if (localStorage.getItem('CapacitorStorage.theme') === 'light')
         document.documentElement.classList.remove('ion-palette-dark');
     </script>
@@ -23,10 +22,9 @@
     <link rel="icon" type="image/png" href="assets/icon/favicon.png" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 
-    <!-- add to homescreen for ios -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-    <meta name="apple-mobile-web-app-title" content="Where's That?" />
+    <meta name="apple-mobile-web-app-title" content="Daily Spot" />
     <link rel="manifest" href="manifest.webmanifest" />
   </head>
 

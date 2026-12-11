@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Where\'s That?</string>
-    <string name="title_activity_main">Where\'s That?</string>
+    <string name="app_name">Daily Spot</string>
+    <string name="title_activity_main">Daily Spot</string>
     <string name="package_name">ch.woischdas.app</string>
     <string name="custom_url_scheme">ch.woischdas.app</string>
 </resources>

@@ -1,10 +1,6 @@
 import { Component, input } from '@angular/core';
 import { IonIcon } from '@ionic/angular';
 
-/**
- * Consistent empty/error state: says what is (not) here and what to do next
- * (ISO 9241-110 self-descriptiveness and suitability for the task).
- */
 @Component({
   selector: 'app-empty-state',
   imports: [IonIcon],

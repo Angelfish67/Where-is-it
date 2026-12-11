@@ -1,6 +1,6 @@
 {
-  "name": "Where's That?",
-  "short_name": "Where's That?",
+  "name": "Daily Spot",
+  "short_name": "Daily Spot",
   "description": "One photo a day. Your friends guess on a map where you took it.",
   "display": "standalone",
   "orientation": "portrait",

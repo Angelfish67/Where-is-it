@@ -1,25 +1,17 @@
-/* Core CSS required for Ionic components to work properly */
 @import '@ionic/angular/css/core.css';
 
-/* Basic CSS for apps built with Ionic */
 @import '@ionic/angular/css/normalize.css';
 @import '@ionic/angular/css/structure.css';
 @import '@ionic/angular/css/typography.css';
 @import '@ionic/angular/css/display.css';
 
-/* Optional CSS utils */
 @import '@ionic/angular/css/padding.css';
 @import '@ionic/angular/css/float-elements.css';
 @import '@ionic/angular/css/text-alignment.css';
 @import '@ionic/angular/css/text-transformation.css';
 @import '@ionic/angular/css/flex-utils.css';
 
-/* Dark palette is switched on by hand (class .ion-palette-dark on <html>, see ThemeService) */
 @import '@ionic/angular/css/palettes/dark.class.css';
-
-/* ============================================================
-   Shared UI building blocks
-   ============================================================ */
 
 body {
   -webkit-font-smoothing: antialiased;
@@ -35,14 +27,12 @@ ion-title {
   font-size: 17px;
 }
 
-/* Keeps content readable on tablets/desktop (ISO 9241-112) */
 .page {
   max-width: 520px;
   margin: 0 auto;
   padding: 4px 16px 32px;
 }
 
-/* App name as a wordmark */
 .wordmark {
   margin: 0;
   font-weight: 900;
@@ -66,7 +56,6 @@ ion-title {
   font-weight: 700;
 }
 
-/* Status chips: always text, never colour alone (accessibility) */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -96,7 +85,6 @@ ion-title {
   }
 }
 
-/* Avatar with initial */
 .avatar {
   flex: none;
   display: grid;
@@ -116,6 +104,12 @@ ion-title {
     font-size: 12px;
   }
 
+  &.lg {
+    width: 60px;
+    height: 60px;
+    font-size: 22px;
+  }
+
   &.xl {
     width: 84px;
     height: 84px;
@@ -123,7 +117,6 @@ ion-title {
   }
 }
 
-/* Plain list rows separated by hairlines */
 .rows {
   list-style: none;
   margin: 0;
@@ -152,7 +145,6 @@ ion-title {
   }
 }
 
-/* Inline error/hint messages (error tolerance) */
 .form-error {
   display: flex;
   gap: 8px;
@@ -177,7 +169,6 @@ ion-title {
   color: var(--ion-color-success);
 }
 
-/* Buttons: 46px high, plain labels (ISO 9241-171 / WCAG target size) */
 ion-button {
   --border-radius: 10px;
   --box-shadow: none;
@@ -196,7 +187,6 @@ ion-button[size='small'] {
   font-size: 14px;
 }
 
-/* Text fields: filled, borderless until focused */
 ion-input.field,
 ion-textarea.field {
   --background: var(--app-surface-2);
@@ -221,7 +211,6 @@ ion-textarea.field {
   color: var(--app-muted);
 }
 
-/* Square icon button */
 .icon-btn {
   flex: none;
   position: relative;
@@ -238,7 +227,6 @@ ion-textarea.field {
   text-decoration: none;
 }
 
-/* Small dot: "something new here" */
 .dot-badge {
   position: absolute;
   top: 6px;
@@ -255,7 +243,6 @@ ion-textarea.field {
   text-align: center;
 }
 
-/* Visible keyboard focus */
 :focus-visible {
   outline: 2px solid var(--app-accent-text);
   outline-offset: 2px;
@@ -269,7 +256,6 @@ ion-textarea.field {
   }
 }
 
-/* Dialogs and sheets */
 ion-alert {
   --backdrop-opacity: 0.6;
 }
@@ -283,10 +269,6 @@ ion-toast {
   --border-radius: 12px;
   font-weight: 600;
 }
-
-/* ============================================================
-   Map pins (Leaflet divIcon)
-   ============================================================ */
 
 .pin {
   border-radius: 50% 50% 50% 0;

@@ -15,6 +15,7 @@ import {
   type ViewWillEnter,
 } from '@ionic/angular';
 
+import { AvatarComponent } from '../../components/avatar/avatar.component';
 import type { Friendship } from '../../core/models';
 import { errorMessage } from '../../core/supabase';
 import { AuthService } from '../../services/auth.service';
@@ -26,6 +27,7 @@ import { FriendService } from '../../services/friend.service';
   styleUrls: ['friends.page.scss'],
   imports: [
     FormsModule,
+    AvatarComponent,
     IonHeader,
     IonToolbar,
     IonButtons,

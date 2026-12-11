@@ -6,7 +6,6 @@
   overflow: hidden;
 }
 
-/* Top bar floats over the photo */
 .top {
   position: absolute;
   inset: 0 0 auto;
@@ -68,7 +67,6 @@
   }
 }
 
-/* One photo per screen, swipe up for the next */
 .scroller {
   height: 100%;
   overflow-y: auto;
@@ -201,7 +199,6 @@
   }
 }
 
-/* Shows that there are more photos to swipe to */
 .pager {
   position: absolute;
   right: 8px;
@@ -259,7 +256,6 @@ app-empty-state {
   place-items: center;
 }
 
-/* Over a photo the top bar is always white; without a photo it follows the theme */
 .top .icon-btn {
   color: #fff;
 }

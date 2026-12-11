@@ -22,12 +22,10 @@ export class AuthService {
 
     supabase.auth.onAuthStateChange((_event, session) => {
       this.session.set(session);
-      // Supabase recommends not awaiting other Supabase calls inside this callback
       setTimeout(() => (session ? this.loadProfile() : this.profile.set(null)));
     });
   }
 
-  /** Resolves once the stored session has been restored (used by the guards) */
   whenReady(): Promise<void> {
     return this.ready;
   }
@@ -35,7 +33,11 @@ export class AuthService {
   async loadProfile(): Promise<void> {
     const id = this.userId();
     if (!id) return;
-    const { data } = await supabase.from('profiles').select('id, username, friend_code').eq('id', id).single();
+    const { data } = await supabase
+      .from('profiles')
+      .select('id, username, friend_code, avatar_path')
+      .eq('id', id)
+      .single();
     this.profile.set(data);
   }
 
@@ -56,7 +58,6 @@ export class AuthService {
     return !!data;
   }
 
-  /** @returns true if logged in right away, false if the email has to be confirmed first */
   async signUp(email: string, password: string, username: string): Promise<boolean> {
     const name = username.trim().toLowerCase();
     if (!USERNAME_PATTERN.test(name)) {
@@ -77,6 +78,35 @@ export class AuthService {
 
   async signOut(): Promise<void> {
     await supabase.auth.signOut();
+  }
+
+  async setAvatar(photo: Blob): Promise<void> {
+    const id = this.userId();
+    const old = this.profile()?.avatar_path ?? null;
+    if (!id) throw new Error('Please log in again.');
+
+    const path = `${id}/${Date.now()}.jpg`;
+    const upload = await supabase.storage.from('avatars').upload(path, photo, { contentType: 'image/jpeg' });
+    if (upload.error) throw new Error(errorMessage(upload.error));
+
+    const { error } = await supabase.from('profiles').update({ avatar_path: path }).eq('id', id);
+    if (error) {
+      await supabase.storage.from('avatars').remove([path]);
+      throw new Error(errorMessage(error));
+    }
+    this.profile.update((p) => (p ? { ...p, avatar_path: path } : p));
+    if (old) await supabase.storage.from('avatars').remove([old]);
+  }
+
+  async removeAvatar(): Promise<void> {
+    const id = this.userId();
+    const old = this.profile()?.avatar_path ?? null;
+    if (!id || !old) return;
+
+    const { error } = await supabase.from('profiles').update({ avatar_path: null }).eq('id', id);
+    if (error) throw new Error(errorMessage(error));
+    this.profile.update((p) => (p ? { ...p, avatar_path: null } : p));
+    await supabase.storage.from('avatars').remove([old]);
   }
 
   async stats(): Promise<Stats | null> {

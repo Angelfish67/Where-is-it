@@ -4,7 +4,6 @@ import * as L from 'leaflet';
 import type { LatLng, LeaderboardEntry } from '../../core/models';
 import { addBaseLayer, pinIcon } from '../map-utils';
 
-/** Result: solution, all guesses and a line from your guess to the solution */
 @Component({
   selector: 'app-result-map',
   template: `<div #map class="map"></div>`,
@@ -59,7 +58,6 @@ export class ResultMapComponent implements OnDestroy {
       .bindTooltip('Photo location', { direction: 'top', offset: [0, -28] })
       .addTo(this.layer);
 
-    // Only zoom on first draw so live guesses do not move the view
     if (!this.fitted) {
       this.fitted = true;
       if (points.length === 1) this.map.setView(points[0], 15);

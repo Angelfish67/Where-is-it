@@ -1,10 +1,8 @@
 import { Injectable, signal } from '@angular/core';
 import { type ConnectionType, Network } from '@capacitor/network';
 
-/**
- * Connection status (device interface: connection properties).
- * The app shows a banner while offline, because photos and guesses need the server.
- */
+import { logError } from '../core/errors';
+
 @Injectable({ providedIn: 'root' })
 export class NetworkService {
   readonly online = signal(true);
@@ -19,8 +17,11 @@ export class NetworkService {
         this.online.set(s.connected);
         this.type.set(s.connectionType);
       });
-    } catch {
-      // Plugin not available: assume online
+    } catch (e) {
+      logError('Network status', e);
+      this.online.set(navigator.onLine);
+      window.addEventListener('online', () => this.online.set(true));
+      window.addEventListener('offline', () => this.online.set(false));
     }
   }
 }

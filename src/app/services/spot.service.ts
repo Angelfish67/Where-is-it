@@ -54,7 +54,6 @@ export class SpotService {
     return (count ?? 0) > 0;
   }
 
-  /** Uploads the photo, then stores the spot and its secret solution */
   async createSpot(photo: Blob, position: LatLng, hint: string): Promise<string> {
     const path = `${this.auth.userId()}/${crypto.randomUUID()}.jpg`;
     const upload = await supabase.storage.from(BUCKET).upload(path, photo, { contentType: 'image/jpeg' });
@@ -100,7 +99,6 @@ export class SpotService {
     return data as LeaderboardEntry[];
   }
 
-  /** Calls onChange whenever someone submits a new guess. Returns an unsubscribe function. */
   watchGuesses(spotId: string, onChange: () => void): () => void {
     const channel = supabase
       .channel(`guesses-${spotId}`)
@@ -113,7 +111,6 @@ export class SpotService {
     return () => void supabase.removeChannel(channel);
   }
 
-  /** Signed URLs for private photos (valid 1 h, cached) */
   async photoUrls(paths: string[]): Promise<Record<string, string>> {
     const now = Date.now();
     const result: Record<string, string> = {};

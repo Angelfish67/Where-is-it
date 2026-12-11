@@ -31,17 +31,16 @@ import {
 } from 'ionicons/icons';
 
 import { MapPickerComponent } from '../../components/map-picker/map-picker.component';
+import { logAndIgnore, logError } from '../../core/errors';
 import type { LatLng } from '../../core/models';
 import { errorMessage } from '../../core/supabase';
 import { type CapturedPhoto, PhotoService } from '../../services/photo.service';
 import { ReminderService } from '../../services/reminder.service';
 import { SpotService } from '../../services/spot.service';
 
-/** Where the photo was taken: measured by GPS or chosen on the map by the user */
 type Position = LatLng & { source: 'gps'; accuracy: number };
 type Pinned = LatLng & { source: 'map' };
 
-/** GPS accuracy above this is flagged to the user (metres) */
 const POOR_ACCURACY = 100;
 
 @Component({
@@ -77,12 +76,12 @@ export class PostPage implements ViewWillEnter {
   readonly photo = signal<CapturedPhoto | null>(null);
   readonly position = signal<Position | Pinned | null>(null);
   readonly locating = signal(false);
+  private locateRun = 0;
   readonly locationError = signal('');
   readonly busy = signal(false);
   readonly error = signal('');
   hint = '';
 
-  /** "Choose on map" dialog */
   readonly mapOpen = signal(false);
   readonly mapDraft = signal<LatLng | null>(null);
 
@@ -90,7 +89,6 @@ export class PostPage implements ViewWillEnter {
     const p = this.position();
     return p?.source === 'gps' && p.accuracy > POOR_ACCURACY;
   });
-  /** Explains why the Post button is disabled (self-descriptiveness) */
   readonly blocker = computed(() => {
     if (!this.photo()) return 'Add a photo first';
     if (this.locating()) return 'Finding your location…';
@@ -116,7 +114,8 @@ export class PostPage implements ViewWillEnter {
   async ionViewWillEnter(): Promise<void> {
     try {
       this.alreadyPosted.set(await this.spots.postedToday());
-    } catch {
+    } catch (e) {
+      logError('Posted today', e);
       this.alreadyPosted.set(false);
     } finally {
       this.checking.set(false);
@@ -125,7 +124,6 @@ export class PostPage implements ViewWillEnter {
 
   async takePhoto(): Promise<void> {
     this.error.set('');
-    // Fetch the location together with the photo, unless the user already set one
     if (!this.position()) void this.useCurrentLocation();
     try {
       const shot = await this.photos.capture();
@@ -136,26 +134,26 @@ export class PostPage implements ViewWillEnter {
       }
     } catch (e) {
       const msg = errorMessage(e);
-      // Cancelling the camera is not an error
       if (!/cancel/i.test(msg)) this.error.set(msg);
     }
   }
 
   async useCurrentLocation(): Promise<void> {
+    const run = ++this.locateRun;
     this.locating.set(true);
     this.locationError.set('');
     try {
       const pos = await this.photos.currentPosition();
-      this.position.set({ ...pos, source: 'gps' });
-    } catch {
-      // Keep a location the user chose on the map in the meantime
-      if (!this.position()) {
+      if (run === this.locateRun) this.position.set({ ...pos, source: 'gps' });
+    } catch (e) {
+      logError('Current location', e);
+      if (run === this.locateRun && !this.position()) {
         this.locationError.set(
           'We couldn’t find your location. Allow location access, or choose the place on the map.',
         );
       }
     } finally {
-      this.locating.set(false);
+      if (run === this.locateRun) this.locating.set(false);
     }
   }
 
@@ -168,6 +166,8 @@ export class PostPage implements ViewWillEnter {
   confirmMap(): void {
     const draft = this.mapDraft();
     if (!draft) return;
+    this.locateRun++;
+    this.locating.set(false);
     this.position.set({ ...draft, source: 'map' });
     this.locationError.set('');
     this.mapOpen.set(false);
@@ -186,8 +186,7 @@ export class PostPage implements ViewWillEnter {
       this.position.set(null);
       this.hint = '';
       this.alreadyPosted.set(true);
-      // Today's reminder is no longer needed
-      void this.reminders.refresh(true).catch(() => undefined);
+      void this.reminders.refresh(true).catch(logAndIgnore('Reminder'));
       const t = await this.toast.create({
         message: 'Posted. Your friends’ photos are unlocked.',
         duration: 3000,

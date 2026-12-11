@@ -10,19 +10,21 @@ export interface CapturedPhoto {
   previewUrl: string;
 }
 
+export interface CaptureOptions {
+  maxSize?: number;
+  square?: boolean;
+  header?: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PhotoService {
-  /**
-   * Gets a photo (camera or library on the phone, file picker in the browser) and re-encodes it as JPEG.
-   * This strips the EXIF data – important, because it would contain the GPS position (= the answer!).
-   */
-  async capture(): Promise<CapturedPhoto | null> {
+  async capture(options: CaptureOptions = {}): Promise<CapturedPhoto | null> {
+    const { maxSize = 1600, square = false, header = 'Add photo' } = options;
     let dataUrl: string | null;
     if (Capacitor.isNativePlatform()) {
       const photo = await Camera.getPhoto({
-        // Camera or photo library – the location can be set by hand afterwards
         source: CameraSource.Prompt,
-        promptLabelHeader: 'Add photo',
+        promptLabelHeader: header,
         promptLabelPicture: 'Take photo',
         promptLabelPhoto: 'Choose from library',
         promptLabelCancel: 'Cancel',
@@ -37,7 +39,7 @@ export class PhotoService {
     }
     if (!dataUrl) return null;
 
-    const blob = await this.reencode(dataUrl, 1600);
+    const blob = await this.reencode(dataUrl, maxSize, square);
     return { blob, previewUrl: URL.createObjectURL(blob) };
   }
 
@@ -64,15 +66,20 @@ export class PhotoService {
     });
   }
 
-  private reencode(dataUrl: string, maxSize: number): Promise<Blob> {
+  private reencode(dataUrl: string, maxSize: number, square: boolean): Promise<Blob> {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
-        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const side = Math.min(img.width, img.height);
+        const sw = square ? side : img.width;
+        const sh = square ? side : img.height;
+        const sx = (img.width - sw) / 2;
+        const sy = (img.height - sh) / 2;
+        const scale = Math.min(1, maxSize / Math.max(sw, sh));
         const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.width = Math.round(sw * scale);
+        canvas.height = Math.round(sh * scale);
+        canvas.getContext('2d')!.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
         canvas.toBlob(
           (b) => (b ? resolve(b) : reject(new Error('The photo could not be processed. Please try another one.'))),
           'image/jpeg',

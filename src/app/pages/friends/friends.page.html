@@ -39,7 +39,7 @@
     <ul class="rows">
       @for (f of incoming(); track f.id) {
       <li>
-        <span class="avatar" aria-hidden="true">{{ f.otherName.charAt(0) }}</span>
+        <app-avatar [name]="f.otherName" [path]="f.otherAvatar"></app-avatar>
         <span class="grow"><strong>{{ f.otherName }}</strong><span class="muted small">wants to be friends</span></span>
         <ion-button size="small" (click)="accept(f)">Accept</ion-button>
         <ion-button size="small" color="light" (click)="decline(f)">Decline</ion-button>
@@ -52,7 +52,7 @@
     <ul class="rows">
       @for (f of friends(); track f.id) {
       <li>
-        <span class="avatar" aria-hidden="true">{{ f.otherName.charAt(0) }}</span>
+        <app-avatar [name]="f.otherName" [path]="f.otherAvatar"></app-avatar>
         <span class="grow"><strong>{{ f.otherName }}</strong></span>
         <ion-button size="small" color="light" (click)="unfriend(f)" [attr.aria-label]="'Remove ' + f.otherName"
           >Remove</ion-button
@@ -68,7 +68,7 @@
     <ul class="rows">
       @for (f of outgoing(); track f.id) {
       <li>
-        <span class="avatar" aria-hidden="true">{{ f.otherName.charAt(0) }}</span>
+        <app-avatar [name]="f.otherName" [path]="f.otherAvatar"></app-avatar>
         <span class="grow"
           ><strong>{{ f.otherName }}</strong><span class="muted small">Waiting for an answer</span></span
         >

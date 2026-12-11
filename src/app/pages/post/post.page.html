@@ -16,9 +16,7 @@
       <ion-button expand="block" routerLink="/tabs/feed">Guess friends’ photos</ion-button>
       <ion-button expand="block" color="light" routerLink="/tabs/profile">See my photos</ion-button>
     </section>
-    } @else {
-    <!-- Photo -->
-    @if (photo(); as p) {
+    } @else { @if (photo(); as p) {
     <div class="frame">
       <img [src]="p.previewUrl" alt="Preview of your photo" />
       <button type="button" class="retake" (click)="takePhoto()">
@@ -34,7 +32,6 @@
     </button>
     }
 
-    <!-- Location -->
     <h2 class="label" id="loc-title">Where was it taken?</h2>
     <div class="choice" role="group" aria-labelledby="loc-title">
       <button
@@ -84,7 +81,6 @@
       Friends only see the location after they’ve guessed.
     </p>
 
-    <!-- Hint -->
     <h2 class="label">Hint <span class="muted optional">optional</span></h2>
     <ion-textarea
       class="field"
@@ -114,7 +110,6 @@
     }
   </div>
 
-  <!-- Choose the location by hand -->
   <ion-modal [isOpen]="mapOpen()" (didDismiss)="mapOpen.set(false)">
     <ng-template>
       <ion-header>

@@ -1,0 +1,31 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/feed" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Discover</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [scrollY]="false">
+  <div class="stage">
+    @for (r of [round()]; track r) {
+    <article class="card" [class.shook]="shook()" aria-live="polite">
+      <p class="label">Your artist</p>
+      <img class="art" src="artists/pendown.webp" alt="" />
+      <h1>{{ artist }}</h1>
+    </article>
+    }
+
+    <div class="actions">
+      <p class="hint">
+        <ion-icon name="phone-portrait-outline" class="shake-icon" aria-hidden="true"></ion-icon>
+        @if (shakeOn()) { Shake your phone for a new suggestion } @else { Shaking is turned off in Settings }
+      </p>
+      <ion-button expand="block" (click)="tapNext()">
+        <ion-icon slot="start" name="shuffle" aria-hidden="true"></ion-icon>
+        Suggest an artist
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

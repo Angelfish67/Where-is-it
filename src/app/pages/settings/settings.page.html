@@ -24,6 +24,17 @@
       </li>
     </ul>
 
+    <h2 class="label">Discover</h2>
+    <ul class="rows">
+      <li>
+        <ion-icon name="phone-portrait-outline" aria-hidden="true"></ion-icon>
+        <ion-toggle [checked]="shake()" (ionChange)="toggleShake($event.detail.checked)" justify="space-between">
+          <span class="title">Shake to discover</span>
+          <span class="muted small">Shake on Play or Profile</span>
+        </ion-toggle>
+      </li>
+    </ul>
+
     <h2 class="label">Notifications</h2>
     <ul class="rows">
       <li>
@@ -31,7 +42,7 @@
         <ion-toggle
           [checked]="reminder()"
           [disabled]="busy()"
-          (ionChange)="toggleReminder($event.detail.checked)"
+          (ionChange)="toggleReminder($event.detail.checked, $event.target)"
           justify="space-between"
         >
           <span class="title">Daily reminder</span>
@@ -44,7 +55,9 @@
       </li>
     </ul>
     @if (!native) {
-    <p class="muted small note">In the browser, reminders only arrive while the app is open. Install the Android app to get them every day.</p>
+    <p class="muted small note">
+      In the browser, reminders only arrive while the app is open. Install the Android app to get them every day.
+    </p>
     }
 
     <h2 class="label">Connection</h2>

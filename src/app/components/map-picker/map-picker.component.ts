@@ -3,10 +3,12 @@ import {
   type ElementRef,
   type OnDestroy,
   afterNextRender,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { IonIcon, IonSpinner } from '@ionic/angular';
@@ -14,15 +16,12 @@ import { addIcons } from 'ionicons';
 import { closeCircle, locateOutline, locationOutline, searchOutline } from 'ionicons/icons';
 import * as L from 'leaflet';
 
+import { logError } from '../../core/errors';
 import type { LatLng } from '../../core/models';
 import { GeocodeService, type Place } from '../../services/geocode.service';
 import { PhotoService } from '../../services/photo.service';
 import { addBaseLayer, pinIcon } from '../map-utils';
 
-/**
- * Map where the player sets a pin by tapping (a guess, or the location of their own photo).
- * The pin can be moved by tapping again or dragging, or placed by searching an address.
- */
 @Component({
   selector: 'app-map-picker',
   imports: [IonIcon, IonSpinner],
@@ -247,13 +246,9 @@ import { addBaseLayer, pinIcon } from '../map-utils';
   `,
 })
 export class MapPickerComponent implements OnDestroy {
-  /** Initial map centre, e.g. the player's position */
   readonly start = input<LatLng | null>(null);
-  /** Pin that is already set when the map opens (e.g. when editing a location) */
   readonly initialPin = input<LatLng | null>(null);
-  /** Instruction shown until a pin is placed */
   readonly prompt = input('Tap the map to place your guess');
-  /** Show the address search bar */
   readonly search = input(true);
   readonly picked = output<LatLng | null>();
 
@@ -271,9 +266,18 @@ export class MapPickerComponent implements OnDestroy {
   private map?: L.Map;
   private marker?: L.Marker;
   private resize?: ResizeObserver;
+  private userMoved = false;
 
   constructor() {
     addIcons({ locateOutline, searchOutline, closeCircle, locationOutline });
+    effect(() => {
+      const start = this.start();
+      untracked(() => {
+        if (start && this.map && !this.initialPin() && !this.hasPin() && !this.userMoved) {
+          this.map.setView([start.lat, start.lng], 13);
+        }
+      });
+    });
     afterNextRender(() => {
       const pin = this.initialPin();
       const start = pin ?? this.start();
@@ -288,14 +292,13 @@ export class MapPickerComponent implements OnDestroy {
         this.setPin(e.latlng);
       });
       if (pin) this.setPin(L.latLng(pin.lat, pin.lng));
+      this.map.once('dragstart', () => (this.userMoved = true));
 
-      // Ionic animates pages in – Leaflet has to re-measure afterwards
       this.resize = new ResizeObserver(() => this.map?.invalidateSize());
       this.resize.observe(this.mapEl().nativeElement);
     });
   }
 
-  /** Search as you type (after a short pause, from 3 characters) */
   onQuery(value: string): void {
     this.query.set(value);
     this.searchError.set('');
@@ -316,7 +319,7 @@ export class MapPickerComponent implements OnDestroy {
     try {
       const c = this.map?.getCenter();
       const found = await this.geocoder.search(q, c ? { lat: c.lat, lng: c.lng } : undefined);
-      if (q !== this.query().trim()) return; // the user kept typing
+      if (q !== this.query().trim()) return;
       this.results.set(found);
       if (!found.length) this.searchError.set('No place found. Try another spelling or add the town.');
     } catch (e) {
@@ -330,7 +333,6 @@ export class MapPickerComponent implements OnDestroy {
     }
   }
 
-  /** Places the pin on a search result */
   choose(place: Place): void {
     this.query.set(place.detail ? `${place.title}, ${place.detail}` : place.title);
     this.results.set([]);
@@ -347,7 +349,6 @@ export class MapPickerComponent implements OnDestroy {
     this.searchError.set('');
   }
 
-  /** Removes the pin (undo) */
   clear(): void {
     this.marker?.remove();
     this.marker = undefined;
@@ -360,8 +361,10 @@ export class MapPickerComponent implements OnDestroy {
     try {
       const pos = await this.photos.currentPosition();
       this.map?.flyTo([pos.lat, pos.lng], 15, { duration: 0.6 });
-    } catch {
-      // Location unavailable – the map simply stays where it is
+    } catch (e) {
+      logError('Locate me', e);
+      this.results.set([]);
+      this.searchError.set('We couldn’t find your location. Allow location access, or search for the place.');
     } finally {
       this.locating.set(false);
     }

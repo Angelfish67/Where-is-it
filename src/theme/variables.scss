@@ -1,10 +1,3 @@
-// Design tokens – "Where's That?"
-// Photo-first design with a single lime accent. The accent always means "you / your next action".
-// Two palettes: light (default tokens below) and dark (class .ion-palette-dark on <html>).
-// The user switches between them by hand in Settings (ThemeService). Dark is the default.
-// https://ionicframework.com/docs/theming/dark-mode#css-class
-
-/* ---------- Shared by both palettes ---------- */
 :root,
 :root.ios,
 :root.md {
@@ -22,17 +15,14 @@
   --app-radius: 14px;
   --app-radius-sm: 10px;
 
-  /* Map pins: lime = you, black = other players, pink = where the photo was taken */
   --pin-me: #c8f73a;
   --pin-other: #111111;
   --pin-solution: #ff375f;
 }
 
-/* ---------- Light palette ---------- */
 :root,
 :root.ios,
 :root.md {
-  /* Neutral grey button (secondary actions) */
   --ion-color-light: #ececee;
   --ion-color-light-rgb: 236, 236, 238;
   --ion-color-light-contrast: #0a0a0a;
@@ -79,12 +69,10 @@
   --app-surface-2: #ececee;
   --app-border: #e2e2e5;
   --app-muted: #65656c;
-  /* Lime is unreadable as text on white, so text in the accent colour uses a dark olive */
   --app-accent-text: #4a6b00;
   --app-modal-bg: #ffffff;
 }
 
-/* ---------- Dark palette ---------- */
 :root.ion-palette-dark,
 :root.ion-palette-dark.ios,
 :root.ion-palette-dark.md {

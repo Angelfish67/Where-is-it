@@ -2,6 +2,7 @@ export interface Profile {
   id: string;
   username: string;
   friend_code: string;
+  avatar_path: string | null;
 }
 
 export interface LatLng {
@@ -13,6 +14,7 @@ export interface FeedSpot {
   id: string;
   creator_id: string;
   creator_name: string;
+  creator_avatar: string | null;
   photo_path: string;
   hint: string | null;
   created_at: string;
@@ -46,6 +48,7 @@ export interface Spot {
 export interface LeaderboardEntry {
   user_id: string;
   username: string;
+  avatar_path: string | null;
   lat: number;
   lng: number;
   distance_m: number;
@@ -74,6 +77,6 @@ export interface Friendship {
   id: number;
   status: 'pending' | 'accepted';
   otherName: string;
-  /** true = die andere Person hat mich angefragt */
+  otherAvatar: string | null;
   incoming: boolean;
 }

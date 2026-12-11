@@ -11,8 +11,9 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { moonOutline, notificationsOutline, sendOutline, wifiOutline } from 'ionicons/icons';
+import { moonOutline, notificationsOutline, phonePortraitOutline, sendOutline, wifiOutline } from 'ionicons/icons';
 
+import { logError } from '../../core/errors';
 import { errorMessage } from '../../core/supabase';
 import { NetworkService } from '../../services/network.service';
 import { ReminderService } from '../../services/reminder.service';
@@ -34,37 +35,55 @@ export class SettingsPage {
 
   readonly theme = this.settings.theme;
   readonly reminder = this.settings.reminder;
+  readonly shake = this.settings.shake;
   readonly native = this.reminders.native;
   readonly busy = signal(false);
 
   constructor() {
-    addIcons({ moonOutline, notificationsOutline, sendOutline, wifiOutline });
+    addIcons({ moonOutline, notificationsOutline, phonePortraitOutline, sendOutline, wifiOutline });
   }
 
   async toggleDark(on: boolean): Promise<void> {
     await this.settings.setTheme(on ? 'dark' : 'light');
   }
 
-  async toggleReminder(on: boolean): Promise<void> {
+  async toggleShake(on: boolean): Promise<void> {
+    await this.settings.setShake(on);
+  }
+
+  async toggleReminder(on: boolean, toggle?: { checked: boolean }): Promise<void> {
     this.busy.set(true);
     try {
-      const posted = on ? await this.spots.postedToday().catch(() => false) : false;
+      const posted = on
+        ? await this.spots.postedToday().catch((e: unknown) => {
+            logError('Posted today', e);
+            return false;
+          })
+        : false;
       const ok = await this.reminders.setEnabled(on, posted);
       if (!ok) {
         await this.notify('Notifications are blocked. Allow them in your device settings.', 'danger');
       } else if (on) {
-        await this.notify(posted ? 'Reminder on. Next one tomorrow at 6 pm.' : 'Reminder on. We’ll remind you at 6 pm.');
+        await this.notify(
+          posted ? 'Reminder on. Next one tomorrow at 6 pm.' : 'Reminder on. We’ll remind you at 6 pm.',
+        );
       }
     } catch (e) {
       await this.notify(errorMessage(e), 'danger');
     } finally {
       this.busy.set(false);
+      if (toggle) toggle.checked = this.reminder();
     }
   }
 
   async test(): Promise<void> {
-    if (!(await this.reminders.sendTest().catch(() => false))) {
-      await this.notify('Notifications are blocked. Allow them in your device settings.', 'danger');
+    try {
+      if (!(await this.reminders.sendTest())) {
+        await this.notify('Notifications are blocked. Allow them in your device settings.', 'danger');
+      }
+    } catch (e) {
+      logError('Test notification', e);
+      await this.notify(errorMessage(e), 'danger');
     }
   }
 

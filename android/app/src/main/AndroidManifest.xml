@@ -29,13 +29,9 @@
         </provider>
     </application>
 
-    <!-- Permissions -->
-
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Kamera für das Foto des Tages -->
     <uses-permission android:name="android.permission.CAMERA" />
-    <!-- Standort = Lösung des Fotos / Startpunkt der Karte -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />

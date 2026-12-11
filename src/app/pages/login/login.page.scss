@@ -72,7 +72,6 @@ ion-input.ok {
   font-size: 13px;
 }
 
-/* Field errors: own markup, because Ionic resets its ion-invalid class from the form state */
 ion-input.has-error {
   --border-color: var(--ion-color-danger);
   --highlight-color-focused: var(--ion-color-danger);

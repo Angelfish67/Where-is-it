@@ -26,6 +26,7 @@ import {
 
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { MapPickerComponent } from '../../components/map-picker/map-picker.component';
+import { logAndIgnore, logError } from '../../core/errors';
 import { isOpen, timeLeft } from '../../core/format';
 import type { LatLng, Spot } from '../../core/models';
 import { errorMessage } from '../../core/supabase';
@@ -53,7 +54,6 @@ import { SpotService } from '../../services/spot.service';
   ],
 })
 export class GuessPage implements ViewWillEnter {
-  /** From the route /spot/:id */
   readonly id = input.required<string>();
 
   private readonly spots = inject(SpotService);
@@ -72,7 +72,6 @@ export class GuessPage implements ViewWillEnter {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly zoomed = signal(false);
-  /** You can only guess after posting your own photo today */
   readonly locked = signal(false);
 
   readonly title = computed(() => {
@@ -90,7 +89,6 @@ export class GuessPage implements ViewWillEnter {
   async ionViewWillEnter(): Promise<void> {
     try {
       const spot = await this.spots.getSpot(this.id());
-      // Own photo or already guessed → go straight to the results
       if (spot.creator_id === this.auth.userId() || (await this.spots.hasGuessed(spot.id))) {
         await this.router.navigate(['/spot', spot.id, 'result'], { replaceUrl: true });
         return;
@@ -102,8 +100,13 @@ export class GuessPage implements ViewWillEnter {
       }
       this.locked.set(false);
       this.photoUrl.set(await this.spots.photoUrl(spot.photo_path));
-      // Start the map at the user's position if available, otherwise Switzerland
-      this.start.set(await this.photos.currentPosition().catch(() => null));
+      this.ready.set(true);
+      this.start.set(
+        await this.photos.currentPosition().catch((e: unknown) => {
+          logError('Guess map position', e);
+          return null;
+        }),
+      );
     } catch (e) {
       this.error.set(errorMessage(e));
     } finally {
@@ -116,7 +119,6 @@ export class GuessPage implements ViewWillEnter {
     this.guess.set(null);
   }
 
-  /** Submitting is final, so ask first (ISO 9241-110 error tolerance) */
   async confirmSubmit(): Promise<void> {
     if (!this.guess()) return;
     const alert = await this.alerts.create({
@@ -138,7 +140,7 @@ export class GuessPage implements ViewWillEnter {
     this.error.set('');
     try {
       await this.spots.submitGuess(spot.id, g);
-      await Haptics.impact({ style: ImpactStyle.Heavy }).catch(() => undefined);
+      await Haptics.impact({ style: ImpactStyle.Heavy }).catch(logAndIgnore('Haptics'));
       await this.router.navigate(['/spot', spot.id, 'result'], { replaceUrl: true });
     } catch (e) {
       this.error.set(errorMessage(e));
