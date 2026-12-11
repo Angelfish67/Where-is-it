@@ -1,67 +1,137 @@
 # Daily Spot
 
 Ein Foto pro Tag. Die Freunde raten auf einer Karte, wo es aufgenommen wurde. Jedes Foto hat seine eigene Rangliste.
+Projekt im Modul 335 (Mobile-Applikation realisieren) von Samira Tesan, Klasse 24-28E.
 
 **Technik:** Ionic 9 · Angular 22 (Standalone, Signals) · Capacitor 9 · Supabase (Auth, Postgres, RLS, Storage, Realtime) · Leaflet/OpenStreetMap
 
-Läuft als **PWA** (Manifest + Service Worker) und als **Android-App**.
+Läuft im Browser, als installierbare **PWA** und als **Android-App**.
+
+## Inhalt
+- [Voraussetzungen](#voraussetzungen)
+- [Schnellstart](#schnellstart)
+- [Supabase einrichten](#supabase-einrichten)
+- [Alle Befehle](#alle-befehle)
+- [Als PWA starten](#als-pwa-starten)
+- [Android-App starten und APK bauen](#android-app-starten-und-apk-bauen)
+- [Tests](#tests)
+- [Häufige Probleme](#häufige-probleme)
+- [So funktioniert die App](#so-funktioniert-die-app)
+- [Geräteschnittstellen](#geräteschnittstellen)
+- [Datenmodell](#datenmodell)
+- [Sicherheit (RLS)](#sicherheit-rls)
+- [Projektstruktur](#projektstruktur)
+- [Abgabe (Modul 335)](#abgabe-modul-335)
 
 ---
 
-## Einrichtung
+## Voraussetzungen
 
-### 1. Supabase-Projekt
+| Was | Wofür | Hinweis |
+|---|---|---|
+| **Node.js** 22.22.3+, 24.15+ oder 26+ (inkl. npm) | alles | `node --version` prüfen. Angular 22 läuft nicht mit älteren Versionen |
+| **Git** | Projekt klonen | |
+| **Supabase-Projekt** (URL und Publishable Key) | Login und Daten | siehe [Supabase einrichten](#supabase-einrichten) |
+| **Chrome oder Edge** | App im Browser, End-to-End-Tests | Kamera und Standort brauchen `localhost` oder HTTPS |
+| **Android Studio** (bringt JDK und Android SDK mit) | nur für die Android-App | Android 8.0 (API 26) oder neuer, kompiliert mit API 37 |
+
+Ionic CLI und Capacitor CLI muss man nicht global installieren, sie kommen mit `npm install` und laufen über `npx`.
+
+## Schnellstart
+
+```powershell
+git clone https://github.com/Angelfish67/Where-is-it.git
+cd Where-is-it
+npm install
+Copy-Item .env.example .env
+```
+
+In `.env` die Supabase-URL und den Key eintragen (siehe nächster Abschnitt), dann:
+
+```powershell
+npm start
+```
+
+http://localhost:4200 öffnen. Für die Handy-Ansicht in den Entwicklertools (F12) die Geräte-Ansicht einschalten.
+
+Zum Ausprobieren zwei Konten registrieren (z. B. in einem zweiten Browser oder einem privaten Fenster) und sich gegenseitig als Freunde hinzufügen.
+Jedes Konto postet ein Foto, danach kann man das Foto des anderen raten.
+
+> Auf macOS oder Linux statt `Copy-Item` den Befehl `cp .env.example .env` verwenden.
+
+## Supabase einrichten
+
+Die App braucht eine Supabase-Datenbank. Es gibt zwei Wege:
+
+### A) Bestehendes Projekt verwenden (Lehrperson)
+Die Lehrperson ist als **Developer** in das Supabase-Projekt eingeladen.
+Unter **Project Settings → API** die **Project URL** und den **Publishable (anon) Key** kopieren und in `.env` eintragen.
+Die Datenbank ist schon fertig eingerichtet.
+
+### B) Eigenes Projekt anlegen
 1. Auf [supabase.com](https://supabase.com) ein neues Projekt anlegen.
 2. Den **SQL Editor** öffnen, den ganzen Inhalt von [`supabase/schema.sql`](supabase/schema.sql) einfügen und **Run** klicken.
    Das legt Tabellen, RLS-Regeln, Funktionen, Speicher-Buckets und Realtime an. Das Skript kann mehrmals ausgeführt werden.
-3. Für die Entwicklung unter **Authentication → Sign In / Providers → Email** die Option **„Confirm email“ ausschalten**, damit man sich ohne Bestätigungsmail registrieren kann.
-4. Unter **Project Settings → API** die **Project URL** und den **Publishable (anon) Key** kopieren.
-5. Die Lehrperson einladen: **Project Settings → Team → Invite** mit der Rolle **Developer**.
+3. Unter **Authentication → Sign In / Providers → Email** die Option **„Confirm email“ ausschalten**, damit man sich ohne Bestätigungsmail registrieren kann.
+4. Unter **Project Settings → API** die **Project URL** und den **Publishable (anon) Key** kopieren und in `.env` eintragen.
 
-### 2. Zugangsdaten
-```powershell
-Copy-Item .env.example .env
+### Die Datei `.env`
 ```
-URL und Key in `.env` eintragen. Die Datei steht in `.gitignore` und wird nie committet.
-Beim Start schreibt `scripts/set-env.mjs` die Werte automatisch nach `src/environments/supabase.config.ts`.
-
-### 3. Starten
-Benötigt Node.js 22 oder neuer.
-```powershell
-npm install
-npm start
+SUPABASE_URL=https://xxxx.supabase.co
+SUPABASE_ANON_KEY=sb_publishable_...
 ```
-http://localhost:4200 öffnen.
-Zum Testen zwei Konten registrieren (z. B. in einem zweiten Browser oder einem privaten Fenster) und sich gegenseitig als Freunde hinzufügen.
+Die Datei steht in `.gitignore` und wird nie committet.
+Bei `npm start` und `npm run build` schreibt `scripts/set-env.mjs` die Werte automatisch nach `src/environments/supabase.config.ts`.
+Fehlt die Datei, zeigt die Login-Seite den Hinweis *„The app is not connected to Supabase yet“*.
+Nach einer Änderung an `.env` die App neu starten.
 
-### 4. PWA
+## Alle Befehle
+
+| Befehl | Was er macht |
+|---|---|
+| `npm install` | Abhängigkeiten installieren (einmal nach dem Klonen) |
+| `npm start` | Entwicklungsserver auf http://localhost:4200, lädt bei Änderungen neu |
+| `npm run build` | Produktions-Build nach `www/` |
+| `npm test` | alle Tests: Unit, Datenbank und End-to-End |
+| `npm run test:unit` | Unit-Tests (Vitest) |
+| `npm run test:db` | Datenbank-Tests (PGlite) |
+| `npm run test:e2e` | End-to-End-Tests (Playwright), startet den Server selbst |
+| `npm run lint` | ESLint, TypeScript-Prüfung der Tests und Prettier |
+| `npm run lint:fix` | Lint- und Formatierungsfehler automatisch beheben |
+| `npx cap sync android` | Build ins Android-Projekt kopieren |
+| `npx cap open android` | Android-Projekt in Android Studio öffnen |
+
+## Als PWA starten
 ```powershell
 npm run build
 npx http-server www -p 8080
 ```
-Der Service Worker ist nur im Produktions-Build im Browser aktiv. http://localhost:8080 öffnen und die App über das Browser-Menü installieren.
+http://localhost:8080 öffnen und die App über das Browser-Menü installieren (*App installieren*).
+Der Service Worker ist nur im Produktions-Build im Browser aktiv.
 In der Android-App ist er ausgeschaltet: Die Dateien liegen dort schon auf dem Handy, und eine zwischengespeicherte Kopie würde nach einem Update weiter die alte Version zeigen.
 
-### 5. Android
-Benötigt Android Studio (JDK und Android SDK).
+## Android-App starten und APK bauen
 ```powershell
 npm run build
 npx cap sync android
 npx cap open android
 ```
-In Android Studio den Emulator wählen und ▶ drücken. Die **.apk** erstellt man mit *Build → Build App Bundle(s) / APK(s) → Build APK(s)*
-oder auf der Kommandozeile:
+In Android Studio einen Emulator oder ein angeschlossenes Handy wählen und ▶ drücken.
+
+Die **APK** erstellt man in Android Studio mit *Build → Build App Bundle(s) / APK(s) → Build APK(s)* oder auf der Kommandozeile:
 ```powershell
 cd android
 .\gradlew.bat assembleDebug
 ```
 Die APK liegt danach unter `android/app/build/outputs/apk/debug/app-debug.apk`.
+Installieren auf einem Handy mit USB-Debugging: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
 
 > **Tipps zum Emulator**
 > - Standort: Der Emulator hat einen festen Standort (Mountain View, Kalifornien). Ändern unter *⋯ (Extended Controls) → Location* oder den Ort über die Adresssuche wählen.
 > - Kamera: Standardmässig zeigt der Emulator eine virtuelle Szene. Für die Laptop-Webcam im Device Manager *Front/Back camera* auf *Webcam0* stellen.
 > - Schütteln: *⋯ → Virtual sensors → Device Pose → Move* und das Handy schnell hin und her ziehen, oder
 >   `adb emu sensor set acceleration 25:8:9.8` ein paarmal mit verschiedenen Werten ausführen.
+> - Benachrichtigungen: Beim ersten Einschalten der Erinnerung in Settings fragt Android nach der Erlaubnis.
 
 ### App-Icon und Splashscreen
 Die Grafiken liegen in `assets/` (Icon und Splashscreen als PNG). Nach einer Änderung alle Grössen neu erzeugen:
@@ -69,8 +139,6 @@ Die Grafiken liegen in `assets/` (Icon und Splashscreen als PNG). Nach einer Än
 npx capacitor-assets generate --android --pwa --pwaManifestPath public/manifest.webmanifest
 ```
 Danach die erzeugten `icons/*.webp` nach `public/icons/` verschieben und die Pfade im Manifest auf `icons/…` anpassen.
-
----
 
 ## So funktioniert die App
 
@@ -149,6 +217,7 @@ src/theme/      Design-Tokens (helle und dunkle Farbpalette)
 public/         PWA-Manifest und Icons
 assets/         Ausgangsgrafiken für App-Icon und Splashscreen
 supabase/schema.sql   vollständiges Datenbankschema
+supabase/tests/       Datenbank-Tests (PGlite)
 e2e/                  End-to-End-Tests (Playwright)
 scripts/              Einrichtung der Umgebung und Abgabe-Skript
 docs/                 Projektdokumentation (Word)
@@ -159,8 +228,25 @@ docs/                 Projektdokumentation (Word)
 npm test
 ```
 - **Unit-Tests** (`npm run test:unit`, Vitest): Formatierung (Distanz, Punkte, Countdown, Datum in Zürich), Fehlermeldungen, Fehler-Toast, Adresssuche, Freundesliste und Freundschaftsanfragen, Einstellungen (Theme, Schütteln, Erinnerung), Route-Guards und Profilbild.
-- **End-to-End-Tests** (`npm run test:e2e`, Playwright): Login-Pflicht für alle Seiten, Prüfung der Felder bei Login und Registrierung, Passwort anzeigen, PWA-Manifest und Bilder. Ist Chrome nicht installiert, in `playwright.config.ts` `channel: 'msedge'` ergänzen.
 - **Datenbank-Tests** (`npm run test:db`, `supabase/tests/`): Führen `supabase/schema.sql` in PGlite (Postgres in Node) aus, ohne echtes Supabase. Geprüft werden Freundschaften, Tagesregel (ein Foto pro Tag, erst posten, dann raten), Zeilenrechte (Lösung geheim bis zum eigenen Tipp, nur Freunde sehen Fotos), Punkte und Rangliste, Statistik, Speicher-Ordner und Profilbilder.
+- **End-to-End-Tests** (`npm run test:e2e`, Playwright): Login-Pflicht für alle Seiten, Prüfung der Felder bei Login und Registrierung, Passwort anzeigen, PWA-Manifest und Bilder.
+  Beim ersten Mal den Browser installieren: `npx playwright install chromium`. Alternativ in `playwright.config.ts` bei `use` den Eintrag `channel: 'msedge'` ergänzen, dann wird das installierte Edge verwendet.
+
+Unit- und Datenbank-Tests brauchen keine `.env` und keine Internetverbindung.
+
+## Häufige Probleme
+
+| Problem | Lösung |
+|---|---|
+| Login-Seite zeigt *„The app is not connected to Supabase yet“* | `.env` fehlt oder ist leer. Anlegen wie oben beschrieben und `npm start` neu starten |
+| `npm install` oder `ng` meldet eine falsche Node-Version | Node.js auf 22.22.3+, 24.15+ oder 26+ aktualisieren |
+| Registrieren klappt, Anmelden nicht (*Email not confirmed*) | In Supabase *Confirm email* ausschalten (siehe oben) oder die Bestätigungsmail öffnen |
+| Port 4200 ist besetzt | `npm start -- --port 4300` |
+| Kamera oder Standort gehen im Browser nicht | Über `localhost` öffnen (nicht über die IP-Adresse) und die Erlaubnis im Browser geben |
+| Play ist gesperrt | Das ist die Tagesregel: zuerst heute selbst ein Foto posten |
+| Keine Fotos im Feed | Nur Fotos von Freunden erscheinen. Zuerst unter Friends jemanden hinzufügen |
+| `gradlew` findet kein Java | `JAVA_HOME` auf das JDK von Android Studio setzen, z. B. `$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'` |
+| Android zeigt noch die alte Version | Nach jeder Änderung `npm run build` und `npx cap sync android` ausführen, dann neu starten |
 
 ## Abgabe (Modul 335)
 ```powershell
